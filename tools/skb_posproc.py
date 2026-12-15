@@ -20,10 +20,12 @@ for f, (en, ts) in dados.items():
             if G.CJK.search(en[d["id"]]):          # texto em japonês (itens ocultos): não traduzir
                 fo.write(json.dumps({"id": d["id"], "text": en[d["id"]]}, ensure_ascii=False) + "\n")
                 continue
-            t = G.resolve_unk(d["text"], lex, pend)
+            t = G.junta_macron(d["text"])
+            t = G.resolve_unk(t, lex, pend)
             t = G.restaura_simbolos(en[d["id"]], t)
             t = G.corrige(en[d["id"]], t)
             t = G.termos(t)
+            t = G.minusc_apos_icone(t)
             t = G.sem_pontuacao_espuria(en[d["id"]], t)
             t = man_en.get(en[d["id"]].strip(), t) if "\n" not in en[d["id"]] else t
             t = manual.get(d["id"], t)

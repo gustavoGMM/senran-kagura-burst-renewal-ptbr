@@ -205,15 +205,27 @@ def compor(font, marcas, ch):
     base_ch, mk = dec[0], dec[1:]
     base, brec = font.cell(base_ch)
     cell = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    if base_ch == "i":                                   # í: tira o ponto
+    troca_ponto = False
+    if base_ch == "i" and mk == "\u0301":                # í: o acento substitui o ponto (métrica do 'i' intacta)
         b = base.copy()
+        dot = b.crop((0, 0, b.width, marcas.e_top))
+        bd = ink_bbox(dot)
         b.paste((0, 0, 0, 0), (0, 0, b.width, marcas.e_top))
-        base = b
-    cell.alpha_composite(base)
+        cell.alpha_composite(b)
+        if bd:
+            troca_ponto = True
+            cxd = (bd[0] + bd[2]) / 2
+            _paste(cell, marcas.acute, cxd + marcas.acute_dx, bd[3])
+        else:
+            base = b
+    else:
+        cell.alpha_composite(base)
     bb = ink_bbox(base)
     cx, top = (bb[0] + bb[2]) / 2, bb[1]
     bottom = top - marcas.gap
-    if mk == "́":
+    if troca_ponto:
+        pass
+    elif mk == "\u0301":
         _paste(cell, marcas.acute, cx + marcas.acute_dx, bottom)
     elif mk == "̀":
         _paste(cell, marcas.grave, cx - marcas.acute_dx, bottom)
@@ -232,7 +244,7 @@ def compor(font, marcas, ch):
     r[1] = key_of(ch)
     r[2] = len(ch.encode("utf-8"))
     h_base = u2f(brec[4])
-    r[4] = f2u(h_base + marcas.dh)
+    r[4] = f2u(h_base + (0 if troca_ponto else marcas.dh))
     return cell, r
 
 

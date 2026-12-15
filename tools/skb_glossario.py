@@ -257,3 +257,24 @@ def restaura_simbolos(en, pt):
     simb = SIMBOLOS.findall(re.sub(r"<[^>]*>|\[[▽◇]\]", "", en))
     it = iter(simb)
     return re.sub(r"\s?¤", lambda m: (" " if m.group(0).startswith(" ") else "") + next(it, ""), pt)
+
+
+NOMES_COLADOS = (("Hanz", "ō"), ("Yagy", "ū"), ("Kotar", "ō"), ("Kager", "ō"), ("Daigor", "ō"), ("Saburou", "ō"))
+
+
+def junta_macron(pt):
+    """O MT cola o nome à palavra seguinte ("Hanz¤para"): devolve o macron e reabre o espaço."""
+    for base, m in NOMES_COLADOS:
+        if base == "Saburou":
+            continue
+        pt = re.sub(re.escape(base) + r"¤(?=[A-Za-zÀ-ÿ])", base + m + " ", pt)
+    pt = re.sub(r"seq¤ência", "sequência", pt)
+    return pt
+
+
+MINUSC_APOS_ICONE = re.compile(r"(?<=[a-zà-ú]) ([①-⑳]) ([A-ZÁÉÍÓÚ])(?=[a-zà-ú])")
+
+
+def minusc_apos_icone(pt):
+    """"Pressione ⑩ Para trancar" -> "Pressione ⑩ para trancar" (o MT capitaliza depois do ícone)."""
+    return MINUSC_APOS_ICONE.sub(lambda m: " %s %s" % (m.group(1), m.group(2).lower()), pt)

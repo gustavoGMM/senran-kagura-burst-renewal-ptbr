@@ -1,9 +1,10 @@
 {
- "EN.cat:0:164": "Mostrar roupa e acessórios",
- "EN.cat:0:167": "Mostrar no personagem atual",
- "EN.cat:0:175": "Mostrar config. visuais favoritas",
- "EN.cat:1:183": "Mostrar roupas rasgadas na história",
- "EN.cat:1:184": "Mostrar roupas trocadas na história",
- "EN.cat:2:109": "Asuka Suprema",
- "EN.cat:4:140": "Sombras Supremas"
+"EN.cat:0:164": "Mostrar roupa e acessórios",
+"EN.cat:0:167": "Mostrar no personagem atual",
+"EN.cat:0:175": "Mostrar config. visuais favoritas",
+"EN.cat:1:183": "Mostrar roupas rasgadas na história",
+"EN.cat:1:184": "Mostrar roupas trocadas na história",
+"EN.cat:2:109": "Asuka Suprema",
+"EN.cat:4:140": "Sombras Supremas",
+"EN.cat:3:372": "Pressione ⑩ para travar a câmera em um inimigo específico. Você pode trocar de alvo com ⑯ ou ⑰. Pressione ⑩ novamente para soltar a trava.\n\nO marcador Lock-On também mostra o HP restante do alvo.\n([Mais] Azul > Verde > Amarelo > Vermelho [Menos])"
 }
