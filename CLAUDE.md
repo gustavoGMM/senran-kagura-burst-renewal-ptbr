@@ -24,5 +24,5 @@ Ferramentas e processo para traduzir **SENRAN KAGURA Burst Re:Newal** (Steam App
 - G0/G1 concluídos (2026-12-15), ver `games/skb/profile.md`. Jogo elegível, sem DRM.
 - G2: leitor/empacotador `tools/skb_cat.py` pronto e testado (ida e volta byte-idêntica nos 7 .cat de texto). Idioma (config.ini, pacote EN) e `filename.bin` (sem tamanhos) resolvidos; falta decifrar a tabela de glifos (etapa da fonte). Spec `.claude/specs/cat-container-skb.md`.
 - Fonte: `tools/skb_font.py` pronto; gera as 4 fontes EN com 23 acentos (página nova). Testado só em arquivos; falta teste in-game.
-- MT: ADR-001 (ctranslate2 + opus-mt-tc-big-en-pt int8, offline) funcionando; falta glossário G3, máscara de códigos e tradução em lote.
+- MT: ADR-001 funcionando; 16.039 textos (EN, Sub, Adv) traduzidos em work/trad/*.final.jsonl, 0 erros de códigos, glossário aplicado. Falta: requebra por pixel, build dos .cat, revisão, instalação (avisar o dono antes).
 - Alvo de tradução: pacote `GameData/Localize/EN` (jogo em inglês na Steam, confirmado pelo dono).

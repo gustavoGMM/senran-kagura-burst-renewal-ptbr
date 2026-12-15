@@ -37,3 +37,10 @@
 - **Teste executado:** 8 frases do jogo → pt-BR correto, 0,4 s. Observado: "Asuka, are you okay? You look pale." perdeu a 2ª sentença → segmentar por sentença.
 - **NÃO feito:** glossário (G3), máscara de códigos, tradução em lote, QA.
 - Obs.: o `pip` não alcança `download.pytorch.org` (proxy), o torch veio do PyPI (ok).
+
+## 2026-12-15 — Tradução em lote das 3 tabelas (G3/G4, 1ª passada)
+- **Feito:** `tools/skb_trad.py` (tags e ícones ①②, `[▽]`, `<w_N>`, `%s` preservados; frases separadas; reticências/!/? de borda reaplicados; unidade partida por `<w_N>` no meio da frase é unida) e `tools/skb_glossario.py` (itens/rótulos/onomatopeias que o MT deixou em inglês, normalização pt-PT→pt-BR, ex.: "Seleccionar"→"Selecionar").
+- **Resultado:** EN 3.656, Sub 8.076, Adv 4.307 textos (16.039) traduzidos em ≈13 min; **0** divergências de códigos/tags. Saídas em `work/trad/*.final.jsonl` (fora do git).
+- **Bugs corrigidos no caminho:** (1) ícones ①②⑥ viravam "1","2","6" → agora são tags; (2) `</s>` ausente → lixo repetido; (3) `!`/`…` perdidos; (4) aspas no fim de trecho impediam unir frase partida por `<w>`.
+- **Sobras em inglês:** só nomes próprios, gagueiras (H-Homura.), feitiços em latim e "Lingerie N". Regra do dono: nada em outro idioma → itens, UI e onomatopeias traduzidos pelo glossário.
+- **NÃO feito:** requebra por largura de pixel (texto vira 1 linha onde o EN tinha várias), revisão de qualidade da MT (qualidade média em falas longas), build dos .cat, instalação.

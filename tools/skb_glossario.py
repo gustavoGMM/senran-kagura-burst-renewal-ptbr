@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Glossário G3 do SKB: traduz o que o MT deixou idêntico ao inglês (itens, rótulos, onomatopeias)
+e normaliza grafia de Portugal para pt-BR. Nomes de personagens e feitiços em latim ficam."""
+import re
+
+PADRAO = {"Black Tartan": "Xadrez preto", "Grid": "Quadriculado", "Melon": "Melão", "Python": "Píton",
+          "Rainbow": "Arco-íris", "Snow Checkers": "Xadrez neve", "Strawberry": "Morango",
+          "Striped": "Listrada", "Sunrise": "Nascer do sol", "Sunshine": "Raio de sol",
+          "Wrapping": "Embrulho", "Sister Blue": "Azul Sister", "Peach": "Pêssego"}
+PEÇAS = {"High Leg Thong": "Calcinha cavada", "Thong": "Calcinha", "Low Rise": "Cintura baixa", "Sparkle": "Brilho"}
+POSSE = {"Outfit": "Roupa de", "Hairstyle": "Penteado de", "Voice Set": "Vozes de", "Training": "Treino de",
+         "Hair": "Cabelo de"}
+
+MANUAL = {
+ "30fps": "30 qps", "60fps": "60 qps", "Abnt C": "ABNT C", "Abyssal World - Scarlet": "Mundo Abissal - Escarlate",
+ "Acolyte Shinobi": "Shinobi Acólito", "Anti-aliasing": "Antisserrilhado", "Antennae Strand": "Mecha antena",
+ "Appr. & Expr.": "Aparên. e Expr.", "Auto": "Automático", "Backslash": "Barra invertida", "Backspace": "Apagar",
+ "Bangs": "Franja", "Bebeby Mask": "Máscara Bebeby", "Black Crop": "Cropped preto", "Black Eyepatch": "Tapa-olho preto",
+ "Blossom": "Flor", "Blue Sparkle": "Brilho azul", "Bondage Police Cap": "Quepe policial bondage",
+ "Bright Band (S)": "Faixa brilhante (P)", "Bubbly One-Piece": "Maiô borbulhante", "Buffer": "Buffer",
+ "Bunny Ears": "Orelhas de coelho", "Burst": "Burst", "Busty Curve Pose": "Pose curvas fartas", "Butt": "Bumbum",
+ "Caps Lock": "Caps Lock", "Censor Bar": "Tarja de censura", "Cheep Cheep Hairclip": "Presilha Piu-Piu",
+ "Collab. (DOA Kasumi)": "Colab. (DOA Kasumi)", "Cond.:": "Cond.:", "Controller Vibration": "Vibração do controle",
+ "Crimson Homura": "Homura Carmesim", "DLC Background": "Fundo DLC", "Dash": "Corrida", "Dash/Aerial Rave": "Corrida/Rave aéreo",
+ "Dealer's Outfit": "Roupa de crupiê", "Demon Slice.": "Corte demoníaco.", "Dengeki Bikini": "Biquíni Dengeki",
+ "Dengeki Peach Buns": "Coques pêssego Dengeki", "Diorama": "Diorama", "Dry run?": "Ensaio?", "Dual Slash!": "Corte duplo!",
+ "Double Buns": "Coques duplos", "Dbl. Buns Xt. (L)": "Coq. dup. long. (E)", "Dbl. Buns Xt. (R)": "Coq. dup. long. (D)",
+ "Double Knot Xt. (L)": "Nó duplo long. (E)", "Double Knot Xt. (R)": "Nó duplo long. (D)", "Dpth./Fld.": "Prof./Campo",
+ "Enter": "Enter", "Evil Shinobi": "Shinobi do Mal", "Expr. (Mouth)": "Expr. (Boca)", "Eyeline": "Delineador",
+ "Fan Memento": "Lembrança de fã", "Festival Grounds": "Local do festival", "Festival Happi": "Happi de festival",
+ "Finale!": "Final!", "Fireflies": "Vaga-lumes", "Flare up!": "Chamas!", "Flash Tech List": "Lista de Técnicas Relâmpago",
+ "Fluffy Santa": "Papai Noel fofinho", "Frantic!": "Frenético!", "Frog Crouch": "Agachamento de sapo",
+ "Full Bloom (Skirting Shadows Visual)": "Plena Floração (Visual Skirting Shadows)", "Futomaki Bite (Horizontal)": "Mordida de futomaki (Horizontal)",
+ "Futomaki Bite (Vertical)": "Mordida de futomaki (Vertical)", "Futomaki Roll": "Rolinho futomaki",
+ "GEO Idol Fan Club Tee": "Camiseta Fã-Clube GEO Idol", "Gamepad": "Controle", "Gessen - Indoors": "Gessen - Interior",
+ "Gessen - Rooftop": "Gessen - Terraço", "Giant Spin!": "Giro gigante!", "Gloomy": "Sombrio", "Goatee": "Cavanhaque",
+ "Goo goo! Goo goo gaga.": "Gu-gu! Gu-gu ga-ga.", "Grade": "Nota", "Hanabi's Voice Set": "Vozes de Hanabi",
+ "Heart Strand": "Mecha de coração", "Heat Haze (Inst.)": "Miragem de calor (Inst.)", "Hebijo - Castle Top": "Hebijo - Topo do Castelo",
+ "Hebijo Assassin": "Assassina de Hebijo", "Hibiscus": "Hibisco", "Hien": "Hien", "High Kick": "Chute alto",
+ "Hip Attack": "Ataque de quadril", "Hits Taken": "Golpes sofridos", "Home": "Início", "Hot Springs": "Águas termais",
+ "Hot Springs Village": "Vila termal", "Idol Jump": "Pulo idol", "Ignite!": "Acenda!", "Jasmine's Hair": "Cabelo de Jasmine",
+ "Kanji": "Kanji", "Kitty Pose": "Pose de gatinha", "Kunoichi Outfit": "Roupa de kunoichi", "Laced": "Rendado",
+ "Lame!": "Que sem graça!", "Lawson HMV": "Lawson HMV", "Lean In Kiss": "Beijo inclinado", "Lingerie": "Lingerie",
+ "Manual": "Manual", "Max Burst Gauge": "Medidor Burst máx.", "Max Ninja Art Gauge": "Medidor Arte Ninja máx.",
+ "Mikagura Outfit": "Roupa de Mikagura", "Mindfulness": "Atenção plena", "Mirage": "Miragem", "Navigator": "Navegador",
+ "Neck": "Pescoço", "Ninto Concept Art": "Arte conceitual de Ninto", "Ninto, VROOM!": "Ninto, VRUUM!", "Nostalgic Strand": "Mecha nostálgica",
+ "Num Lock": "Num Lock", "Numpad": "Tecl. num.", "Orochi Concept Art": "Arte conceitual de Orochi", "Orochi Womb": "Ventre de Orochi",
+ "Outfit": "Roupa", "Owl Shinobi": "Shinobi Coruja", "Page Up": "Pág. acima", "Parries": "Aparos", "Pics": "Fotos",
+ "Pics / Vids": "Fotos / Vídeos", "Pics Collected": "Fotos coletadas", "Pigtails": "Maria-chiquinhas", "Pit Girl": "Garota de pit",
+ "Pixie": "Curtinho", "Pose": "Pose", "Power Butt": "Bumbum poderoso", "Power Cleavage": "Decote poderoso", "Prev Track": "Faixa ant.",
+ "Punk Outfit": "Roupa punk", "Rainbow Splash": "Respingo arco-íris", "Rakuten Books": "Rakuten Books",
+ "Renka Cut-In Collection": "Coleção de cut-ins de Renka", "Rinne (Instrumental)": "Rinne (Instrumental)", "Rinne (Short ver.)": "Rinne (versão curta)",
+ "Roger!": "Entendido!", "Sakura Hairclip": "Presilha de sakura", "Sakura Kodachi": "Kodachi de sakura", "Sayuri's Whim": "Capricho de Sayuri",
+ "Scarlet Haruka": "Haruka Escarlate", "Scarlet Hikage": "Hikage Escarlate", "Scarlet Mirai": "Mirai Escarlate", "Scrunchie": "Xuxinha",
+ "Sexy Apron": "Avental sexy", "Sexy General": "General sexy", "Sexy Knight": "Cavaleira sexy", "Sexy Knit": "Tricô sexy",
+ "Sexy Knit Cat Ears": "Orelhas de gato de tricô sexy", "Sexy Maid": "Empregada sexy", "Sexy Miko": "Miko sexy",
+ "Shinobi Action Pose": "Pose de ação shinobi", "Shinobi Festival": "Festival Shinobi", "Shinobi Happi": "Happi shinobi",
+ "Shinobi Settlement": "Povoado Shinobi", "Shinobi Training": "Treino shinobi", "Shinobi Transformation Visuals": "Visuais de Transformação Shinobi",
+ "Shinobi Window Shopping": "Vitrine Shinobi", "Shoo, shoo!": "Xô, xô!", "Skater's Waltz!": "Valsa dos Patinadores!",
+ "Skip Story": "Pular história", "Skip.": "Pular.", "Skip...": "Pular...", "Slant:": "Inclinação:", "Snow Festival Grounds": "Local do Festival da Neve",
+ "Spark of War": "Faísca de Guerra", "Stabby-stab!": "Facada-facada!", "Stabby-stabby!": "Facada-facada!", "Stormy Giant Swing!": "Giro gigante tempestuoso!",
+ "Strawberry Rainbow Slide!": "Escorregador arco-íris de morango!", "Stripe": "Listra", "Sunshine One-Piece": "Maiô Raio de Sol",
+ "Super-Secret Ninja Art Scroll": "Pergaminho Ultrassecreto de Arte Ninja", "Taunt": "Provocar", "Teased?": "Provocada?", "Theta Shop": "Loja Theta",
+ "Thug": "Valentão", "Thug (W. Swd.)": "Valentão (Esp. M.)", "Thug (Yo-Yo)": "Valentão (Iô-iô)", "Times Stripped": "Vezes despida",
+ "Top Cover T-Shirt": "Camiseta Top Cover", "Top Knot": "Coque no alto", "Top Knot Xt.": "Coque no alto long.", "Tornado Spindle!": "Fuso tornado!",
+ "Tropical Beach": "Praia tropical", "Twist Headband": "Faixa torcida", "Violet Lotus": "Lótus violeta", "Viper of Grievance": "Víbora do Rancor",
+ "Vsync": "Vsync", "Web Forward": "Site: avançar", "Web Home": "Site: início", "Whip of Love": "Chicote do Amor", "White Eyepatch": "Tapa-olho branco",
+ "Wink": "Piscadinha", "Wolf Shinobi": "Shinobi Lobo", "Yang Tech List": "Lista de Técnicas Yang", "Yin Tech List": "Lista de Técnicas Yin",
+ "Yin-Yang Scroll Trial": "Provação do Pergaminho Yin-Yang", "Yomi Character Portrait (Skirting Shadows)": "Retrato de Yomi (Skirting Shadows)",
+ "Yukata": "Yukata", "Zeni": "Zeni", "Zoom": "Zoom", "[Buffer] Freedom Outfit": "[Buffer] Roupa da Liberdade", "Zekka Ousen Yomishiki!": "Zekka Ousen Yomishiki!",
+ "Je Suis La Ninja Japonaise": "Eu Sou a Ninja Japonesa", "Trois, quatre!": "Três, quatro!", "Un, deux!": "Um, dois!",
+ "Baby Come Back": "Baby Come Back", "8 Minuet!": "8 Minueto!", "Boom!": "Bum!", "Boom, boom, BOOM!": "Bum, bum, BUM!", "Bang!": "Bang!",
+ "Butt bump!": "Trombada de bumbum!", "Crab!": "Caranguejo!", "Dance!": "Dança!", "Dance, Hien!": "Dance, Hien!", "Crumble!": "Desmorone!",
+ "Shatter!": "Estilhace!", "Sever!": "Corte!", "Pierce!": "Perfure!", "Perv!": "Pervertido!", "Smash!": "Esmague!", "Slash!": "Talho!",
+ "Ricochet Prelude!": "Prelúdio ricochete!", "Ku Soku ZX!": "Ku Soku ZX!", "Giggle": "Risadinha", "*pant*": "*ofega*", "*sob*": "*soluça*",
+ "...Achoo.": "...Atchim.", "...Tee hee.": "...Hi hi.", "Ahem!": "Ahem!", "Aaahhh!": "Aaahhh!", "Whoa!": "Uau!", "Hmph!": "Hmpf!", "Hmph.": "Hmpf.",
+ "Urgh!": "Argh!", "Urgh...": "Argh...", "Ugh! Uuuhhh.": "Argh! Uuuhhh.", "Owww!": "Aaai!", "Hee hee.": "Hi hi.", "Heh heh.": "He he.",
+ "Hee hee hee hee.": "Hi hi hi hi.", "Heh heh heh.": "He he he.", "Eeek!": "Iiik!", "Eeeek!": "Iiiik!", "Hah! Yahh!": "Ha! Yaah!", "Whaaa?!": "Quêêê?!",
+ "Grrr...": "Grrr...", "Oooh...": "Oooh...", "Hanavee.": "Hanavee.", "Skater's": "Patinador", "Dolor!": "Dolor!", "Jeebies!!": "Arrepios!!",
+ "Hebijo Clandestine Girls' Academy...": "Academia Feminina Clandestina de Hebijo...",
+}
+
+MANUAL.update({"C-Cut it out...": "P-Pare com isso...", "S-Stop!": "P-Pare!", "S-Stop...": "P-Pare...", "S-Stop...!": "P-Pare...!",
+ "Oh, Homura.": "Ah, Homura.", "Oh, Mirai.": "Ah, Mirai.", "...Oh, Homura...": "...Ah, Homura...", "Oh... Ohhh...": "Ah... Ahhh...",
+ "Renka's Sakura Hair": "Cabelo sakura de Renka", "Numpad *": "Tecl. num. *", "Numpad +": "Tecl. num. +", "Numpad -": "Tecl. num. -",
+ "Numpad /": "Tecl. num. /", "Mt. Orochi - Village": "Mt. Orochi - Vila", "*pant* *pant*": "*ofega* *ofega*",
+ "*pant* *pant* *pant*": "*ofega* *ofega* *ofega*", "*pant*... *pant*...": "*ofega*... *ofega*...", "Minori Special!": "Especial da Minori!",
+ "Yu-and-Mi.": "Yu-e-Mi.", "Lingerie": "Lingerie", "Cond.:": "Cond.:"})
+INTERJ = [("Eeek!", "Iiik!"), ("Whoaaaaaa!", "Uaaaau!"), ("Whoooaaa!", "Uoooaaa!"), ("Whoa!", "Uau!"), ("Owwwww!", "Aaaaai!"),
+          ("Owwww...", "Aaaai..."), ("Owww!", "Aaai!"), ("Ow!", "Ai!"), ("Ahh!", "Ahh!"), ("Urgh", "Argh"), ("Hmph", "Hmpf"),
+          ("Heh heh", "He he"), ("Hee hee", "Hi hi"), ("Tee hee", "Hi hi"), ("Huh?!", "Hã?!"), ("Huh?", "Hã?"), ("Hmm?", "Hum?"),
+          ("Ooomph!", "Uf!"), ("Oomph", "Uf"), ("Mmmnngh", "Mmmnngh"), ("SHIIIT!", "MERDAAA!"), ("Shoo", "Xô"), ("*pant*", "*ofega*"), ("Oh, ", "Ah, ")]
+
+PTPT = [(r"\bSeleccion", "Selecion"), (r"\bseleccion", "selecion"), (r"\bequipamento", "equipamento"),
+        (r"\bmiúd([ao])", r"garot\1"), (r"\bpredefiniç", "padrão ç"), (r"\bactiv", "ativ"), (r"\bActiv", "Ativ"),
+        (r"\becrã", "tela"), (r"\bEcrã", "Tela"), (r"\bficheiro", "arquivo"), (r"\butilizador", "usuário"), (r"\brapariga", "garota"),
+        (r"\bequipa\b", "time"), (r"\bautocarro", "ônibus"), (r"\btelemóvel", "celular")]
+TAG = re.compile(r"(<[^>]*>|\[[▽◇]\])")
+
+
+def _split_num(s):
+    m = re.match(r"^(.*?)(\s*\d+)$", s)
+    return (m.group(1), m.group(2)) if m else (s, "")
+
+
+def traduz_item(s):
+    """Tradução do item/rótulo `s` (sem espaços nas pontas) ou None."""
+    if s in MANUAL:
+        return MANUAL[s]
+    b, n = _split_num(s)
+    if b in MANUAL:
+        return MANUAL[b] + n
+    m = re.match(r"^(.+?)'s (Outfit|Hairstyle|Voice Set|Training|Hair)$", b)
+    if m:
+        return "%s %s" % (POSSE[m.group(2)], m.group(1)) + n
+    m = re.match(r"^(.+) Badge$", b)
+    if m:
+        return "Emblema de " + m.group(1) + n
+    m = re.match(r"^(High Leg Thong|Thong|Low Rise|Sparkle) \((.+)\)$", b)
+    if m and m.group(2) in PADRAO:
+        return "%s (%s)" % (PEÇAS[m.group(1)], PADRAO[m.group(2)]) + n
+    m = re.match(r"^DLC(\d*) Hairstyle$", b)
+    if m:
+        return "Penteado DLC%s" % m.group(1) + n
+    return None
+
+
+def interj(txt):
+    for a, b in INTERJ:
+        txt = txt.replace(a, b)
+    return txt
+
+
+def corrige(en, pt):
+    """Aplica o glossário a um par (en, pt) e devolve o pt corrigido."""
+    if pt == en:
+        s = en.strip()
+        t = traduz_item(s)
+        if t is not None:
+            return en.replace(s, t, 1)
+        out = []
+        for p in TAG.split(en):
+            out.append(p if TAG.fullmatch(p) else interj(p))
+        pt = "".join(out)
+    for a, b in PTPT:
+        pt = re.sub(a, b, pt)
+    return pt

@@ -1,0 +1,19 @@
+# regex (palavra inteira, ignora caixa; mantém maiúscula inicial)<TAB>substituição pt-BR
+seleccion(\w+)	selecion\1
+ecrã	tela
+ecrãs	telas
+utilizador	usuário
+utilizadores	usuários
+facto	fato
+equipa	equipe
+equipas	equipes
+telemóvel	celular
+ficheiro	arquivo
+ficheiros	arquivos
+rapariga	garota
+raparigas	garotas
+miúda	garota
+carregar no botão	apertar o botão
+prima	pressione
+caracteres	personagens
+caractere	personagem
