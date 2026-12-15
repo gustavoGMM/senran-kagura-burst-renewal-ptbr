@@ -85,3 +85,9 @@
 - **Solução:** `repack` define `r[0] = índice da página`; teste `test_campo_pagina_igual_ao_bloco` (5 testes OK). Só os 4 `.bin` mudam (imagens `.lds` idênticas). Reinstalados os 4 `.bin`.
 - **Também:** "Main Shinobi" → "Principal" (invadia o nome na Sala Ninja); ~30 rótulos longos encurtados (OFF, Repetir, Técnicas…). EN.cat reinstalado (363072 B).
 - **NÃO testado in-game.** Pendente: texturas restantes (selo "Hanzō National Academy/Ninja Room", título, menu principal), .exe, instalador.
+
+## 2026-12-15 — Selos das escolas (v6)
+- **Sintoma:** selo "Hanzō National Academy / Ninja Room" em inglês em toda tela do menu (texto sobre emblema, não sobre fundo transparente).
+- **Solução:** `tools/skb_ui_selo.py` — detecta o texto antigo por cor (creme + contorno marrom), apaga (cor dominante do emblema, alfa com borda dura por inpainting) e desenha o novo (gradiente creme + contorno, Crimson Text). Integrado em `skb_ui_build.py` (fonte="selo"). Textos: "Academia Nacional Hanzō", "Academia Clandestina Feminina de Hebijo" (selo verde e cinza), "Academia Feminina de Gessen", "-Sala Ninja-".
+- **Instalado:** `kbr_shool_seal_tex.cat` (4 selos) e `kbr_top_menu_ui.cat` (selo do menu da Sala Ninja); `.original` criados antes (hashes: top_menu `c8cbcc1d…` orig → `552b1730…` novo; seal `e67f6c65…` → `a9304c3e…`); tamanhos idênticos ao original.
+- **NÃO testado in-game.** Restam resíduos fracos do emblema atrás do texto. Pendente: `kbr_schoolname_tex` (nomes sobre kanji), `kbr_title_ui`, `kbr_common2_ui`, `kbr_sys_tutorial_tex`, `kbr_mov_thumbnail`, `.exe`, `OpMovie.usm`, instalador.
