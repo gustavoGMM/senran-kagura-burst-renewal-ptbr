@@ -44,3 +44,12 @@
 - **Bugs corrigidos no caminho:** (1) ícones ①②⑥ viravam "1","2","6" → agora são tags; (2) `</s>` ausente → lixo repetido; (3) `!`/`…` perdidos; (4) aspas no fim de trecho impediam unir frase partida por `<w>`.
 - **Sobras em inglês:** só nomes próprios, gagueiras (H-Homura.), feitiços em latim e "Lingerie N". Regra do dono: nada em outro idioma → itens, UI e onomatopeias traduzidos pelo glossário.
 - **NÃO feito:** requebra por largura de pixel (texto vira 1 linha onde o EN tinha várias), revisão de qualidade da MT (qualidade média em falas longas), build dos .cat, instalação.
+
+## 2026-12-15 — 1ª instalação pt-BR (texto + fontes) — G6/G8
+- **Requebra:** `tools/skb_requebra.py` (largura = tinta+2 px, fonte 00; limite por arquivo = p99 das linhas EN de textos com 2+ linhas: EN 773, Sub 756, Adv 650). Textos de 1 linha curta não são quebrados (rótulos/botões).
+- **Correções do glossário:** macrons (ō/ū) apagados pelo MT restaurados a partir do original; "Hey"→"Ei"; pt-PT→pt-BR ("fato de banho"→"maiô").
+- **Build:** EN.cat, Sub.cat, AdvText.cat + 4 fontes (.bin/.lds). Releitura OK (ida e volta byte-idêntica), todos os caracteres dos textos existem nas 4 fontes.
+- **Instalação (acesso de escrita só a `GameData\Localize\EN`, concedido pelo dono; dono avisado antes):** 11 `.original` gravados ao lado (cópias dos originais, SHA conferidos contra o perfil G0), depois 11 arquivos novos. Tamanhos no PC conferidos com o manifesto (`work/manifest/manifesto_texto_fonte.json`, cópia em `F:\Coisa do Claudin`).
+- **Restaurar:** apagar o arquivo e renomear o `.original` (ou "Verificar arquivos" na Steam).
+- **NÃO testado:** abrir o jogo (aguarda o dono). Riscos: fontes com páginas novas; caixas de diálogo podem estourar (limite de pixel é calibrado, não medido in-game).
+- **Pendente (regra "nada em outro idioma"):** texturas de UI (`Ui/*.cat`) e `OpMovie.usm` ainda em inglês; revisão de qualidade da MT.

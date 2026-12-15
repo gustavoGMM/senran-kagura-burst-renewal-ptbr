@@ -89,12 +89,13 @@ MANUAL.update({"C-Cut it out...": "P-Pare com isso...", "S-Stop!": "P-Pare!", "S
 INTERJ = [("Eeek!", "Iiik!"), ("Whoaaaaaa!", "Uaaaau!"), ("Whoooaaa!", "Uoooaaa!"), ("Whoa!", "Uau!"), ("Owwwww!", "Aaaaai!"),
           ("Owwww...", "Aaaai..."), ("Owww!", "Aaai!"), ("Ow!", "Ai!"), ("Ahh!", "Ahh!"), ("Urgh", "Argh"), ("Hmph", "Hmpf"),
           ("Heh heh", "He he"), ("Hee hee", "Hi hi"), ("Tee hee", "Hi hi"), ("Huh?!", "Hã?!"), ("Huh?", "Hã?"), ("Hmm?", "Hum?"),
-          ("Ooomph!", "Uf!"), ("Oomph", "Uf"), ("Mmmnngh", "Mmmnngh"), ("SHIIIT!", "MERDAAA!"), ("Shoo", "Xô"), ("*pant*", "*ofega*"), ("Oh, ", "Ah, ")]
+          ("Ooomph!", "Uf!"), ("Oomph", "Uf"), ("Mmmnngh", "Mmmnngh"), ("SHIIIT!", "MERDAAA!"), ("Shoo", "Xô"), ("*pant*", "*ofega*"), ("Oh, ", "Ah, "), ("Hey!", "Ei!"), ("Hey,", "Ei,"), ("Hey ", "Ei ")]
 
 PTPT = [(r"\bSeleccion", "Selecion"), (r"\bseleccion", "selecion"), (r"\bequipamento", "equipamento"),
         (r"\bmiúd([ao])", r"garot\1"), (r"\bpredefiniç", "padrão ç"), (r"\bactiv", "ativ"), (r"\bActiv", "Ativ"),
         (r"\becrã", "tela"), (r"\bEcrã", "Tela"), (r"\bficheiro", "arquivo"), (r"\butilizador", "usuário"), (r"\brapariga", "garota"),
-        (r"\bequipa\b", "time"), (r"\bautocarro", "ônibus"), (r"\btelemóvel", "celular")]
+        (r"\bequipa\b", "time"), (r"\bautocarro", "ônibus"), (r"\btelemóvel", "celular"), (r"\b[Ff]ato de banho", "maiô"), (r"\b[Cc]asa de banho", "banheiro"),
+        (r"\bpequeno-almoço", "café da manhã"), (r"\bcomboio", "trem"), (r"\bgelado\b", "sorvete"), (r"\bsumo\b", "suco")]
 TAG = re.compile(r"(<[^>]*>|\[[▽◇]\])")
 
 
@@ -131,8 +132,35 @@ def interj(txt):
     return txt
 
 
+MACRON = re.compile(r"[\w'-]*[ōŌūŪ][\w'-]*")
+PALAVRAS = [(r"\bH-Hey\b", "E-Ei"), (r"\bHey\b", "Ei"), (r"\bHmm(m*)\b", r"Hum\1"), (r"\bHuh\b", "Hã")]
+
+
+def restaura_macrons(en, pt):
+    """O modelo apaga ō/ū em nomes (Daidōji -> Daidji ou Daidoji): recoloca a grafia do original."""
+    for w in {re.sub(r"'s$", "", x) for x in MACRON.findall(en)}:
+        base = re.sub(r"[ōŌūŪ]", "", w)
+        plano = w.replace("ō", "o").replace("Ō", "O").replace("ū", "u").replace("Ū", "U")
+        for v in (base, plano):
+            if v and v != w:
+                pt = re.sub(r"(?<![\w])" + re.escape(v) + r"(?![\w])", w, pt)
+    return pt
+
+
 def corrige(en, pt):
     """Aplica o glossário a um par (en, pt) e devolve o pt corrigido."""
+    pt = _corrige(en, pt)
+    pt = restaura_macrons(en, pt)
+    out = []
+    for p in TAG.split(pt):
+        if not TAG.fullmatch(p):
+            for a, b in PALAVRAS:
+                p = re.sub(a, b, p)
+        out.append(p)
+    return "".join(out)
+
+
+def _corrige(en, pt):
     if pt == en:
         s = en.strip()
         t = traduz_item(s)
