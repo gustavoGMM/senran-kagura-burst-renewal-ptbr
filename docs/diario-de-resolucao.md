@@ -92,3 +92,9 @@
 - **Instalado:** `kbr_shool_seal_tex.cat` (4 selos) e `kbr_top_menu_ui.cat` (selo do menu da Sala Ninja); `.original` criados antes (hashes: top_menu `c8cbcc1d…` orig → `552b1730…` novo; seal `e67f6c65…` → `a9304c3e…`); tamanhos idênticos ao original.
 - **NÃO testado in-game.** Restam resíduos fracos do emblema atrás do texto. Pendente: `kbr_schoolname_tex` (nomes sobre kanji), `kbr_title_ui`, `kbr_common2_ui`, `kbr_sys_tutorial_tex`, `kbr_mov_thumbnail`, `.exe`, `OpMovie.usm`, instalador.
 - 2026-12-15 (v6b): "lvl."→"nív." e "Lv."→"Nv." (EN.cat reinstalado). Print do dono: selo OK; "Nível" no tamanho pequeno parece sem acento (a prévia 3x mostra o í correto; checar in-game).
+
+## 2026-12-15 — Prints do dono: reserva, "Lvl.", nomes das escolas (v7)
+- **Prints:** Sala de vestir e seleção de história OK; tela de Status com "Shinobi de reserva" invadindo o nome, "Lvl." grande em inglês, legenda "Hanzo National Academy" sobre kanji em inglês, "lvl.1" (texto instalado depois do jogo aberto: precisa reiniciar o jogo), "Nível" no tamanho pequeno parece sem acento (prévia 3x/4x mostra í correto — verificar in-game).
+- **Solução:** "Backup Shinobi" → "Reserva"; "Medicina do Crescimento" → "Remédio do Crescimento" (REGRAS); textura `Lvl.` → "Nív." (`kbr_top_menu_ui` 1/7); `tools/skb_ui_nome.py` refaz as 7 legendas inclinadas sobre kanji de `kbr_schoolname_tex` (detecta o creme, mede o ângulo com minAreaRect, tarja preta cobrindo o contorno antigo, texto novo girado). Tarja preta é decisão estética (o contorno grosso antigo não dá para separar do kanji).
+- **Instalado:** `kbr_schoolname_tex.cat` (+`.original`), `kbr_top_menu_ui.cat` (sha `4a…` recalcular no manifesto), EN/Sub/AdvText. **NÃO testado in-game.**
+- **Pendente:** `kbr_title_ui`, `kbr_common2_ui`, `kbr_sys_tutorial_tex`, `kbr_mov_thumbnail`, `.exe`, `OpMovie.usm`, instalador; investigar "Nível" sem acento se persistir.

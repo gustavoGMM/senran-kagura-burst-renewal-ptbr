@@ -227,7 +227,7 @@ REGRAS = [(r"\b(\d)o (Nível|andar|Andar)", r"\1° \2"), (r"\bCut-In Collection\
           (r"\bScarlet (\w+) Coleção de Cut-Ins", r"Coleção de Cut-Ins de \1 (Scarlet)"),
           (r"\bHanzArc\b", "Arco Hanzō"), (r"\bVids\b", "Vídeos"), (r"\bVisuals\b", "Cenas"), (r"\bPacote Arte\b", "Arte de pacote"),
           (r"\bPerna Alta\b", "Cavada"), (r"\bMed\.", "Rem."), (r"\bcaracteres?\b", "personagem"), (r"\bCaracteres?\b", "Personagem"),
-          (r"\bem Stock\b", "em estoque")]
+          (r"\bem Stock\b", "em estoque"), (r"\bMedicina (do|de) Crescimento", r"Remédio \1 Crescimento"), (r"\bmedicina (do|de) crescimento", r"remédio \1 crescimento")]
 
 
 def termos(pt):

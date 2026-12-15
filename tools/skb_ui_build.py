@@ -5,7 +5,7 @@ ORIG_DIR tem os Ui/*.cat originais; OUT_DIR recebe só os .cat alterados."""
 import io, os, struct, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import numpy as np
-import skb_cat as C, skb_ui as U, skb_uitext as T, skb_ui_selo as SE
+import skb_cat as C, skb_ui as U, skb_uitext as T, skb_ui_selo as SE, skb_ui_nome as NM
 from PIL import Image
 
 # (arquivo, caminho da folha, índice, texto, fonte, desfocada_de_outro_índice|None)
@@ -35,6 +35,11 @@ SL = "-Sala Ninja-"
 for i, g in ((0, HZ), (1, HB), (2, GS), (3, HB)):
     add("kbr_shool_seal_tex", (0, 1), i, g + "||" + SL, "selo")
 add("kbr_top_menu_ui", (1, 19, 1), 0, HZ + "||" + SL, "selo")
+# legendas inclinadas sobre kanji
+for i, t in enumerate(("Academia Nacional Hanzō", "Academia Clandestina\nFeminina de Hebijo", "Academia Feminina de Gessen",
+                       "Academia Clandestina\nFeminina de Hebijo", "Festival do Milênio de Kagura", "Protetor da Esfera", "Destruidor de Yōma")):
+    add("kbr_schoolname_tex", (0, 1), i, t, "nome")
+add("kbr_top_menu_ui", (1, 7, 1), 0, "Nív.", "semi")
 
 
 def troca(raw, cam, fn):
@@ -77,7 +82,10 @@ def main(orig_dir, out_dir, prev=None):
             if fcc != "DXT5":
                 print("PULADO (formato %s):" % fcc, f, cam, idx); continue
             orig = U.png(dds)
-            if fonte == "selo":
+            if fonte == "nome":
+                nova, _ = NM.refaz(orig, txt)
+                feitos[(cam, idx)] = nova
+            elif fonte == "selo":
                 g, pq = txt.split("||")
                 nova = SE.refaz(orig, g, pq)
                 feitos[(cam, idx)] = nova
