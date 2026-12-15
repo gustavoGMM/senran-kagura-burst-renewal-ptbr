@@ -291,6 +291,7 @@ def repack(font, extras=None):
         img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         recs = []
         for k, (key, im, r) in enumerate(grupo):
+            r[0] = p0 // N                            # r[0] = índice da página do glifo (descoberto 2026-12-15)
             x, y = (k % cols) * pitch, (k // cols) * pitch
             img.paste(im, (x, y))
             r[7], r[8] = f2u(x / W), f2u((x + cw) / W)

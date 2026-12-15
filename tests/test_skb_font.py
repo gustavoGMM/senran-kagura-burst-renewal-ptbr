@@ -51,12 +51,22 @@ class Fontes(unittest.TestCase):
             for blk in antigo.blocks:
                 for r in blk.recs:
                     bi, r2 = relido.find(r[1])
-                    self.assertEqual([r[i] for i in (0, 1, 2, 3, 4, 5, 6, 11, 12, 13)],
-                                     [r2[i] for i in (0, 1, 2, 3, 4, 5, 6, 11, 12, 13)], (nm, hex(r[1])))
+                    self.assertEqual([r[i] for i in (1, 2, 3, 4, 5, 6, 11, 12, 13)],
+                                     [r2[i] for i in (1, 2, 3, 4, 5, 6, 11, 12, 13)], (nm, hex(r[1])))
                     a = F.cell_image(blk.page, r)
                     b2 = F.cell_image(relido.blocks[bi].page, r2)
                     self.assertEqual(a.tobytes(), b2.tobytes(), (nm, hex(r[1])))
 
 
+    def test_campo_pagina_igual_ao_bloco(self):
+        """r[0] de cada registro é o índice da página (bug: ç→G no título)."""
+        for nm in ("00", "00a", "01", "02"):
+            f = F.Font(*load(nm))
+            F.add_acentos(f)
+            for i, b in enumerate(f.blocks):
+                self.assertTrue(all(r[0] == i for r in b.recs), (nm, i))
+
+
 if __name__ == "__main__":
     unittest.main()
+

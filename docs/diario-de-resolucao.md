@@ -78,3 +78,10 @@
 - **Verificação:** ida e volta dos 3 .cat OK; todos os glifos dos textos existem na fonte 00 (exceto o japonês original dos itens ocultos).
 - **Instalado:** EN.cat (363392 B), Sub.cat (321728 B), AdvText.cat (680864 B); `.original` mantidos. NÃO testado in-game.
 - **Pendente:** membros 1/2/4/5/8 só amostrados; texturas restantes; .exe; confirmação do dono (acentos, "Shinobi principal").
+
+## 2026-12-15 — Título com "ConfiguraGqes" (v5)
+- **Sintoma (print do dono):** o título grande da tela de Configurações mostrava ç→"G" e õ→"q" (a fonte pequena já estava certa).
+- **Causa:** o campo `r[0]` de cada registro de glifo da fonte é o **índice da página** do glifo. O `repack` mantinha o valor antigo: os glifos acentuados novos herdavam o `r[0]` do glifo-base (c→página 1, o→página 2) e os glifos deslocados também ficavam com página velha. Na fonte 00/00a/02 quase tudo cabia nas páginas 0–1, por isso só a fonte 01 (36 glifos/página) denunciou.
+- **Solução:** `repack` define `r[0] = índice da página`; teste `test_campo_pagina_igual_ao_bloco` (5 testes OK). Só os 4 `.bin` mudam (imagens `.lds` idênticas). Reinstalados os 4 `.bin`.
+- **Também:** "Main Shinobi" → "Principal" (invadia o nome na Sala Ninja); ~30 rótulos longos encurtados (OFF, Repetir, Técnicas…). EN.cat reinstalado (363072 B).
+- **NÃO testado in-game.** Pendente: texturas restantes (selo "Hanzō National Academy/Ninja Room", título, menu principal), .exe, instalador.
