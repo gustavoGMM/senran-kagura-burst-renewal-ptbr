@@ -10,7 +10,7 @@ removidas aqui (a requebra por largura de pixel é um passo posterior).
 """
 import json, os, re, sys, time
 
-TAG = re.compile(r"(<[^>]*>|\[[▽◇]\]|[①-⑩]|ﾄ)")
+TAG = re.compile(r"(<[^>]*>|\[[▽◇]\]|[①-⑳]|ﾄ)")
 INLINE = re.compile(r"%\d*[sd]")
 FIM = re.compile(r"[.!?…~][\"”)」']*$|[」]$")
 SENT = re.compile(r"(?<=[.!?…])\s+(?=[A-Z\"“'\[(])")

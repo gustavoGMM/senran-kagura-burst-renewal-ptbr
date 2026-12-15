@@ -70,3 +70,11 @@
 - **Feito:** `tools/skb_uitext.py` redesenha o texto no estilo do original (gradiente, contorno e brilho amostrados da própria textura; fonte Crimson Text, OFL, só para o desenho local) e `tools/skb_ui_build.py` regrava no mesmo tamanho e formato DXT5 (cabeçalho DDS original preservado; variantes desfocadas geradas da nova). 38 texturas: Fracasso, Nível, Melhorar, Sucesso!, Começar!, Frenético (2), Batalha Final! (2), Vitória!, SUCESSO, 1º/2º/3º Ano, 6 nomes de escola/título de capítulo, 4 frases "Dance…" (2 variantes cada), 4 títulos "Código das Shinobi Modernas" (nítido+desfocado). Só esses bytes mudam (verificado por diff por textura).
 - **Instalado:** `kbr_act_comb_num_tex`, `kbr_action2_ui`, `kbr_story_title_ui` (+ `.original` e manifesto). **NÃO testado in-game.**
 - **Pendente (texto ainda em inglês):** brasões (Hanzō National Academy / Ninja Room…, precisam apagar o texto sobre fundo), nomes de escola sobre kanji (`kbr_schoolname_tex`), miniaturas de vídeo, `kbr_title_ui` (créditos/rótulos), `kbr_top_menu_ui`, `kbr_common2_ui`, capturas de tutorial, `OpMovie.usm`.
+
+## 2026-12-15 — Revisão dos textos curtos (v4)
+- **Sintoma:** rótulos de menu/opções/teclas com tradução ruim ("Direita Shin", "Obtido Roupa", "D-pad À", "Janelas", "Perv. À"), pt-PT ("em Stock"), ordinais "1o".
+- **Causa:** o MT copia/estraga rótulos curtos; ♪ e outros símbolos viravam `¤` e depois "À".
+- **Solução:** `tools/skb_manual_en.json` (≈400 rótulos por TEXTO-FONTE, vale para todas as ocorrências); `REGRAS` regex em `skb_glossario.py` (ordinais com `°`, Cut-In, Vids→Vídeos, Personagem…); `restaura_simbolos` devolve ♪♥… do original; textos com japonês (itens ocultos "【表示禁止】") ficam como no original; `º` não existe na fonte, usa-se `°`.
+- **Verificação:** ida e volta dos 3 .cat OK; todos os glifos dos textos existem na fonte 00 (exceto o japonês original dos itens ocultos).
+- **Instalado:** EN.cat (363392 B), Sub.cat (321728 B), AdvText.cat (680864 B); `.original` mantidos. NÃO testado in-game.
+- **Pendente:** membros 1/2/4/5/8 só amostrados; texturas restantes; .exe; confirmação do dono (acentos, "Shinobi principal").

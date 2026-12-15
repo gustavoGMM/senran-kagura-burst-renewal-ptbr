@@ -6,8 +6,8 @@ import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import skb_font as F
 
-TAG = re.compile(r"(<[^>]*>|\[[▽◇]\]|[①-⑩]|ﾄ)")
-ICON = re.compile(r"[①-⑩]|ﾄ")
+TAG = re.compile(r"(<[^>]*>|\[[▽◇]\]|[①-⑳]|ﾄ)")
+ICON = re.compile(r"[①-⑳]|ﾄ")
 GAP = 2
 
 

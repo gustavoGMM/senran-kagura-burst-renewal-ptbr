@@ -197,6 +197,8 @@ def resolve_unk(texto, lex, pendentes):
     """Troca cada ¤ pela maiúscula acentuada que forma uma palavra conhecida do próprio corpus."""
     def troca(m):
         w = m.group(0)
+        if w == "¤":                      # símbolo solto (♪, ♥…): restaurado do original pelo chamador
+            return "¤"
         n = w.count("¤")
         melhor, escore = None, 0
         for combo in itertools.product(CANDIDATAS, repeat=n):
@@ -218,10 +220,40 @@ TERMOS = [("Ultimate Secret Ninja Art", "Arte Ninja Secreta Suprema"), ("Ultimat
           ("Ultimate Eating Championship", "Campeonato Supremo de Comilança"), ("Shops District", "Distrito Comercial"),
           ("Frantic Mode", "Modo Frenético"), ("Modo Frantico", "Modo Frenético"), ("Secret Growth Medicine", "Remédio de Crescimento Secreto"), ("Secret Ninja Art", "Arte Ninja Secreta"),
           ("Ninja Art", "Arte Ninja"), ("Skip Story", "Pular história"), ("Top Secret", "Ultrassecreto"), ("Diorama Mode", "Modo Diorama"),
-          ("Shinobi Select", "Seleção Shinobi"), ("Teaser Art", "Arte de teaser"), ("Outfits", "Roupas"), ("Outfit", "Roupa")]
+          ("Shinobi Select", "Seleção Shinobi"), ("Teaser Art", "Arte de teaser"), ("Frantic", "Frenético"), ("Outfits", "Roupas"), ("Outfit", "Roupa")]
+
+
+REGRAS = [(r"\b(\d)o (Nível|andar|Andar)", r"\1° \2"), (r"\bCut-In Collection\b", "Coleção de Cut-Ins"),
+          (r"\bScarlet (\w+) Coleção de Cut-Ins", r"Coleção de Cut-Ins de \1 (Scarlet)"),
+          (r"\bHanzArc\b", "Arco Hanzō"), (r"\bVids\b", "Vídeos"), (r"\bVisuals\b", "Cenas"), (r"\bPacote Arte\b", "Arte de pacote"),
+          (r"\bPerna Alta\b", "Cavada"), (r"\bMed\.", "Rem."), (r"\bcaracteres?\b", "personagem"), (r"\bCaracteres?\b", "Personagem"),
+          (r"\bem Stock\b", "em estoque")]
 
 
 def termos(pt):
     for a, b in TERMOS:
         pt = pt.replace(a, b)
+    for a, b in REGRAS:
+        pt = re.sub(a, b, pt)
     return pt
+
+
+def sem_pontuacao_espuria(en, pt):
+    """O MT acrescenta '.'/'?' a rótulos curtos ("Sim.", "Sério?"): tira se o original não tinha."""
+    if "\n" in en or len(en) > 60:
+        return pt
+    e = en.rstrip()
+    if e and e[-1] not in ".!?…:)」\"'" and re.search(r"[A-Za-z]", e):
+        pt = re.sub(r"[.?]+(?=(\s*$))", "", pt.rstrip()) if not re.search(r"\.\.\.$", pt) else pt
+    return pt
+
+
+SIMBOLOS = re.compile(r"[♪♥♡☆★※♫♬→←↑↓■□●○△▲▽◇]")
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]")
+
+
+def restaura_simbolos(en, pt):
+    """Cada ¤ solto volta a ser o símbolo correspondente do original (na ordem); sem par, some."""
+    simb = SIMBOLOS.findall(re.sub(r"<[^>]*>|\[[▽◇]\]", "", en))
+    it = iter(simb)
+    return re.sub(r"\s?¤", lambda m: (" " if m.group(0).startswith(" ") else "") + next(it, ""), pt)
