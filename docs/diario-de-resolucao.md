@@ -29,3 +29,11 @@
 - **Testes executados (Linux, cópias):** ida e volta byte-idêntica de .bin+.lds em EN 00/00a/01/02 e FR 00/01/02; `tests/test_skb_font.py`: 23 chaves presentes, ordem global preservada, todos os glifos antigos idênticos em métricas e pixels. Prévias em PNG avaliadas visualmente por mim: estilo coerente nas 4 fontes.
 - **NÃO testado:** o jogo carregando as fontes novas (P passa de 2→4, 3→5, 9→11, 5→7). Indício a favor: fontes CH têm P=67. Teste in-game fica para o G7.
 - **Saída:** `work/font_out/` (fora do git). Aguardando a tradução para instalar tudo junto.
+
+## 2026-12-15 — Tradução automática offline (ADR-001)
+- **Objetivo:** ferramenta de tradução para ≈13,2 mil strings sem enviar texto a terceiros.
+- **Feito:** venv com ctranslate2 + transformers; modelo opus-mt-tc-big-en-pt baixado do Hugging Face e convertido (int8, 226 MB). `tools/mt/mt_teste.py`.
+- **Erro e correção:** primeiro teste gerou lixo repetitivo (`>>pob ⁇ …`): a entrada não tinha `</s>` e `>>pob<<` não era token do vocabulário. Corrigido usando o tokenizer HF (`convert_ids_to_tokens(encode(...))`).
+- **Teste executado:** 8 frases do jogo → pt-BR correto, 0,4 s. Observado: "Asuka, are you okay? You look pale." perdeu a 2ª sentença → segmentar por sentença.
+- **NÃO feito:** glossário (G3), máscara de códigos, tradução em lote, QA.
+- Obs.: o `pip` não alcança `download.pytorch.org` (proxy), o torch veio do PyPI (ok).
