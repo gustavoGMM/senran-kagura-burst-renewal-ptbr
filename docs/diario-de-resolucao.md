@@ -21,3 +21,11 @@
 - **filename.bin:** tabela de 16.427 caminhos (pares de 8 bytes + nomes); nenhum tamanho de .cat/.lds aparece nele nem no exe (acertos numéricos no exe são coincidências: deslocamento RIP no .text, .pdata). Logo, mudar o tamanho dos .cat não exige atualizar índice. **Isso é inferência por busca de bytes; só o teste in-game confirma.**
 - **Fonte (risco 2):** não decifrada por completo; fica para a etapa "fonte com acentos". Já sabemos: glifo = registro de 56 bytes, código = UTF-8 empacotado em u32, atlas DDS RGBA8.
 - **Corpus:** 6 arquivos .jsonl copiados para `F:\Coisa do Claudin\SKB_corpus\` (fora do git).
+
+## 2026-12-15 — Fonte: acentos pt-BR nas 4 fontes EN
+- **Sintoma/objetivo:** o EN só tem ASCII + `é Ō ō ū`; faltam `á à â ã ç ê í ó ô õ ú` e maiúsculas. Todas as células do atlas estavam ocupadas (as "livres" são glifos em branco usados pelo jogo, como `▽ ◇`).
+- **Formato decifrado:** `.bin` = `[P,h1,h2,total]` + P blocos `[primeira,última,início,qtd]` + registros de 56 bytes (chave = UTF-8 empacotado em u32; campos float: largura/altura da tinta, tamanho nominal, u0,u1,v0,v1, deslocamentos). Bloco i usa a página i. `.lds` = `[off0,P,total,0,fins acumulados]` + texturas DDS DX10 (RGBA8 ou BC7). `h1/h2` dependem da fonte, não de P (P chega a 67 em CH).
+- **Solução:** `tools/skb_font.py`. Divide o bloco da chave `0xC380` em baixo/médio/alto; o médio (`é Ō ō ū` + 23 novos) vai para uma **página nova**, o alto para uma cópia da página original. Acentos compostos a partir de letras do próprio EN (marca de `é`; grave = espelho; `^`, `~`, `,` do atlas; `í` = `i` sem ponto). Altura = base + (altura de `é` − altura de `e`), regra confirmada no FR.
+- **Testes executados (Linux, cópias):** ida e volta byte-idêntica de .bin+.lds em EN 00/00a/01/02 e FR 00/01/02; `tests/test_skb_font.py`: 23 chaves presentes, ordem global preservada, todos os glifos antigos idênticos em métricas e pixels. Prévias em PNG avaliadas visualmente por mim: estilo coerente nas 4 fontes.
+- **NÃO testado:** o jogo carregando as fontes novas (P passa de 2→4, 3→5, 9→11, 5→7). Indício a favor: fontes CH têm P=67. Teste in-game fica para o G7.
+- **Saída:** `work/font_out/` (fora do git). Aguardando a tradução para instalar tudo junto.
