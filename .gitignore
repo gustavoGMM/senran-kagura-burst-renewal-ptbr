@@ -1,0 +1,13 @@
+# Nunca commitar conteúdo do jogo
+*.cat
+*.lds
+*.bin
+*.usm
+*.acb
+*.awb
+*.exe
+*.original
+work/
+build/
+corpus/
+uploads/
