@@ -173,3 +173,55 @@ def _corrige(en, pt):
     for a, b in PTPT:
         pt = re.sub(a, b, pt)
     return pt
+
+
+# ---------------------------------------------------------------- caracteres fora do vocabulário
+import itertools
+import collections
+
+CANDIDATAS = list("ÀÂÃÊÍÓÔÕÚÇ") + ["ÇÃ", "ÇÕ"]
+_PAL = re.compile(r"[\wÀ-ÿ¤]*¤[\wÀ-ÿ¤]*")
+
+
+def lexico(textos):
+    """Contagem de palavras (minúsculas) do corpus traduzido, sem as marcadas com ¤."""
+    c = collections.Counter()
+    for t in textos:
+        t = re.sub(r"<[^>]*>", " ", t)
+        for w in re.findall(r"[\wÀ-ÿ]+", t):
+            c[w.lower()] += 1
+    return c
+
+
+def resolve_unk(texto, lex, pendentes):
+    """Troca cada ¤ pela maiúscula acentuada que forma uma palavra conhecida do próprio corpus."""
+    def troca(m):
+        w = m.group(0)
+        n = w.count("¤")
+        melhor, escore = None, 0
+        for combo in itertools.product(CANDIDATAS, repeat=n):
+            it = iter(combo)
+            cand = "".join(next(it) if ch == "¤" else ch for ch in w)
+            sc = lex.get(cand.lower(), 0)
+            if sc > escore:
+                melhor, escore = cand, sc
+        if melhor is None:
+            pendentes[w] += 1
+            return w.replace("¤", "")
+        if w.replace("¤", "").isupper() or (len(w) > 1 and w[1:].replace("¤", "").isupper()):
+            melhor = melhor.upper()
+        return melhor
+    return _PAL.sub(troca, texto)
+
+
+TERMOS = [("Ultimate Secret Ninja Art", "Arte Ninja Secreta Suprema"), ("Ultimate Ninja Art", "Arte Ninja Suprema"),
+          ("Ultimate Eating Championship", "Campeonato Supremo de Comilança"), ("Shops District", "Distrito Comercial"),
+          ("Frantic Mode", "Modo Frenético"), ("Modo Frantico", "Modo Frenético"), ("Secret Growth Medicine", "Remédio de Crescimento Secreto"), ("Secret Ninja Art", "Arte Ninja Secreta"),
+          ("Ninja Art", "Arte Ninja"), ("Skip Story", "Pular história"), ("Top Secret", "Ultrassecreto"), ("Diorama Mode", "Modo Diorama"),
+          ("Shinobi Select", "Seleção Shinobi"), ("Teaser Art", "Arte de teaser"), ("Outfits", "Roupas"), ("Outfit", "Roupa")]
+
+
+def termos(pt):
+    for a, b in TERMOS:
+        pt = pt.replace(a, b)
+    return pt

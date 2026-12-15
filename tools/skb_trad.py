@@ -138,7 +138,10 @@ def main(argv):
         toks = [tk.convert_ids_to_tokens(tk.encode(">>pob<< " + s)) for s in lote]
         res = tr.translate_batch(toks, beam_size=4, max_decoding_length=256, repetition_penalty=1.1)
         for s, r in zip(lote, res):
-            unicas[s] = borda(s, tk.decode(tk.convert_tokens_to_ids(r.hypotheses[0]), skip_special_tokens=True).strip())
+            raw = tk.decode(tk.convert_tokens_to_ids(r.hypotheses[0]), skip_special_tokens=False)
+            raw = raw.replace("</s>", "").replace("<pad>", "").replace("<unk>", "¤")
+            raw = re.sub(r"¤\s+", "¤", raw)       # vocabulário não tem À Â Ã Ê Í Ó Ô Õ Ú Ç maiúsculos
+            unicas[s] = borda(s, raw.strip())
         if (i // B) % 20 == 0:
             print("%d/%d %.0fs" % (i, len(ss), time.time() - t0), flush=True)
 

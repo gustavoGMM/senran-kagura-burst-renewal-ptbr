@@ -236,56 +236,84 @@ def compor(font, marcas, ch):
     return cell, r
 
 
-def add_acentos(font, chars=ACENTUADAS):
-    """Cria bloco/página novos de acentos (ver spec). Modifica `font`."""
-    bi = next((i for i, b in enumerate(font.blocks) if b.first <= KEY_SPLIT_LO <= b.last), None)
-    if bi is None:
-        raise FontError("nenhum bloco cobre 0xC380")
-    blk = font.blocks[bi]
-    if blk.page.dxgi != 29:
-        raise FontError("bloco-alvo está numa página comprimida")
-    marcas = Marcas(font)
-    novos = {}
-    for ch in chars:
-        if font.find(key_of(ch)):
-            continue
-        novos[key_of(ch)] = compor(font, marcas, ch)
-    lo = [r for r in blk.recs if r[1] < KEY_SPLIT_LO]
-    mid = [r for r in blk.recs if KEY_SPLIT_LO <= r[1] < KEY_SPLIT_HI]
-    hi = [r for r in blk.recs if r[1] >= KEY_SPLIT_HI]
-    old = blk.page
-    W = old.w
-    r0 = blk.recs[0]
+def _geometria(font):
+    """(N células por página cheia, cw, ch, pitch, W) lidos da 1ª página; confere a ordem de leitura."""
+    b0 = font.blocks[0]
+    r0 = b0.recs[0]
+    W = b0.page.w
     cw = round((u2f(r0[8]) - u2f(r0[7])) * W)
-    ch_ = round((u2f(r0[10]) - u2f(r0[9])) * old.h)
-    xs = sorted({round(u2f(r[7]) * W) for r in blk.recs})
-    pitch = min(b - a for a, b in zip(xs, xs[1:]))
+    chh = round((u2f(r0[10]) - u2f(r0[9])) * b0.page.h)
+    xs = sorted({round(u2f(r[7]) * W) for r in b0.recs})
+    pitch = min(c - a for a, c in zip(xs, xs[1:]))
     cols = (W - cw) // pitch + 1
-    items = [(r, cell_image(old, r), None) for r in mid]
-    items += [(rec, img, 1) for img, rec in novos.values()]
-    items.sort(key=lambda t: t[0][1])
-    rows = -(-len(items) // cols)
-    H = 32
-    while H < rows * pitch:
-        H *= 2
-    page_img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    new_mid = []
-    for n, (r, img, _) in enumerate(items):
-        x, y = (n % cols) * pitch, (n // cols) * pitch
-        page_img.paste(img, (x, y))
-        r = list(r)
-        r[7], r[8] = f2u(x / W), f2u((x + cw) / W)
-        r[9], r[10] = f2u(y / H), f2u((y + ch_) / H)
-        new_mid.append(r)
-    new_page = Page.from_image(old, page_img)
-    out = []
-    if lo:
-        out.append(Block(blk.first, KEY_SPLIT_LO - 1, lo, old))
-    out.append(Block(KEY_SPLIT_LO, KEY_SPLIT_HI - 1, new_mid, new_page))
-    if hi:
-        out.append(Block(KEY_SPLIT_HI, blk.last, hi, Page(old.raw())))
-    font.blocks[bi:bi + 1] = out
-    return sorted(novos)
+    N = len(b0.recs)
+    for blk in font.blocks:                       # índice -> célula: ordem de leitura, páginas cheias
+        for k, r in enumerate(blk.recs):
+            x, y = (k % cols) * pitch, (k // cols) * pitch
+            if (round(u2f(r[7]) * W), round(u2f(r[9]) * blk.page.h)) != (x, y):
+                raise FontError("layout não é linha-a-linha (bloco %d, glifo %d)" % (font.blocks.index(blk), k))
+        if blk is not font.blocks[-1] and len(blk.recs) != N:
+            raise FontError("bloco intermediário não está cheio")
+    return N, cw, chh, pitch, W, cols
+
+
+def _hdr_rgba(template, w, h):
+    hdr = bytearray(template.hdr)
+    struct.pack_into("<II", hdr, 12, h, w)
+    struct.pack_into("<I", hdr, 128, 29)
+    return hdr
+
+
+def repack(font, extras=None):
+    """Reempacota TODOS os glifos em páginas cheias, em ordem de chave (o jogo deriva página e célula
+    da posição do glifo na lista: ver diário 2026-12-15). `extras` = {chave: (imagem, registro)}.
+    Páginas BC7 viram RGBA8 (necessário porque as células mudam de posição)."""
+    N, cw, chh, pitch, W, cols = _geometria(font)
+    tpl = next(b.page for b in font.blocks if b.page.dxgi == 29)
+    items = []
+    for blk in font.blocks:
+        for r in blk.recs:
+            items.append((r[1], cell_image(blk.page, r), list(r)))
+    for key, (img, rec) in (extras or {}).items():
+        items.append((key, img, list(rec)))
+    items.sort(key=lambda t: t[0])
+    if len({t[0] for t in items}) != len(items):
+        raise FontError("chaves duplicadas")
+    blocks = []
+    for p0 in range(0, len(items), N):
+        grupo = items[p0:p0 + N]
+        rows = -(-len(grupo) // cols)
+        H = 32
+        while H < rows * pitch:
+            H *= 2
+        if len(grupo) == N:                       # páginas cheias mantêm a altura original
+            H = font.blocks[0].page.h
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        recs = []
+        for k, (key, im, r) in enumerate(grupo):
+            x, y = (k % cols) * pitch, (k // cols) * pitch
+            img.paste(im, (x, y))
+            r[7], r[8] = f2u(x / W), f2u((x + cw) / W)
+            r[9], r[10] = f2u(y / H), f2u((y + chh) / H)
+            recs.append(r)
+        page = Page.__new__(Page)
+        page.hdr, page.w, page.h, page.dxgi, page.data = _hdr_rgba(tpl, W, H), W, H, 29, img.tobytes()
+        blocks.append(Block(0, 0, recs, page))
+    for i, b in enumerate(blocks):
+        b.first, b.last = b.recs[0][1], b.recs[-1][1]      # limites = chaves reais do bloco
+    font.blocks = blocks
+
+
+def add_acentos(font, chars=ACENTUADAS):
+    """Compõe os acentos e reempacota a fonte inteira. Modifica `font`; devolve as chaves novas."""
+    marcas = Marcas(font)
+    extras = {}
+    for ch in chars:
+        if not font.find(key_of(ch)):
+            img, rec = compor(font, marcas, ch)
+            extras[key_of(ch)] = (img, rec)
+    repack(font, extras)
+    return sorted(extras)
 
 
 # ------------------------------------------------------------------ prévia

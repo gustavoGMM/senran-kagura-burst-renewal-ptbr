@@ -19,6 +19,22 @@ class Fontes(unittest.TestCase):
             b, l = load(nm)
             self.assertEqual(F.Font(b, l).pack(), (b, l), nm)
 
+    def test_repack_sem_extras_reproduz_bin(self):
+        for nm in ("00", "00a", "01", "02"):
+            b, l = load(nm)
+            f = F.Font(b, l)
+            F.repack(f)
+            self.assertEqual(f.pack()[0], b, nm)
+            if nm in ("00", "00a"):                      # sem páginas BC7: o .lds também
+                self.assertEqual(f.pack()[1], l, nm)
+
+    def test_layout_linha_a_linha_apos_acentos(self):
+        for nm in ("00", "00a", "01", "02"):
+            b, l = load(nm)
+            f = F.Font(b, l)
+            F.add_acentos(f)
+            F._geometria(F.Font(*f.pack()))              # levanta se o layout não for por índice
+
     def test_acentos_nao_alteram_glifos_antigos(self):
         for nm in ("00", "00a", "01", "02"):
             b, l = load(nm)

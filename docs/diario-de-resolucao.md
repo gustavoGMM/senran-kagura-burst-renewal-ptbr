@@ -53,3 +53,13 @@
 - **Restaurar:** apagar o arquivo e renomear o `.original` (ou "Verificar arquivos" na Steam).
 - **NÃO testado:** abrir o jogo (aguarda o dono). Riscos: fontes com páginas novas; caixas de diálogo podem estourar (limite de pixel é calibrado, não medido in-game).
 - **Pendente (regra "nada em outro idioma"):** texturas de UI (`Ui/*.cat`) e `OpMovie.usm` ainda em inglês; revisão de qualidade da MT.
+
+## 2026-12-15 — Teste in-game #1: glifos acentuados embaralhados → correção da fonte (reempacotamento)
+- **Sintoma (prints do dono):** o jogo abre, menus em pt-BR, letras comuns perfeitas, mas todo glifo que eu havia movido para a página nova (`ã ç é á õ`, inclusive o `é` já existente) saía embaralhado (`ç`→"U", marcas empilhadas sobre `ã`).
+- **Causa:** o jogo NÃO usa o par bloco→página nem o UV do registro como eu supunha: página e célula derivam da **posição do glifo na lista ordenada** (páginas cheias de N células em ordem de leitura: N=225/121/36/64 nas fontes 00/00a/01/02). Ao inserir glifos no meio, todos os seguintes mudam de posição.
+- **Hipótese que a confirmou:** reempacotar a fonte original sem acréscimos reproduz o `.bin` byte a byte nas 4 fontes (e o `.lds` nas 00/00a). Limites de bloco = primeira/última chave real do bloco (não "próximo−1").
+- **Solução:** `skb_font.repack()` reempacota TODOS os glifos em páginas cheias; páginas BC7 (01, 02) viram RGBA8 (células mudam de posição, BC7 não permite). Nº de páginas não mudou (P=2/3/9/5). Testes novos: identidade sem extras; layout por índice após acentos; glifos antigos idênticos em pixels/métricas.
+- **2º defeito achado nos prints:** o MT descarta maiúsculas acentuadas fora do vocabulário (`À Â Ã Ê Í Ó Ô Õ Ú Ç`; "Última"→"ltima", "Às"→"s", "Óculos"→"culos") e ō/ū. Agora a tradução marca `<unk>` como `¤` e `skb_glossario.resolve_unk` o resolve pelo léxico do próprio corpus (0 pendências além de macrons, restaurados do original).
+- **Outros:** `tools/skb_posproc.py` (resolver ¤ → glossário → termos → `tools/skb_manual_pt.json`); termos em inglês deixados pelo MT em títulos de opção ("Show Mudou Outfits…") corrigidos; "Ultimate Secret Ninja Art"→"Arte Ninja Secreta Suprema" etc.
+- **Instalado:** 8 fontes + 3 .cat novos (releitura OK, cobertura de glifos OK). **NÃO testado ainda:** reabrir o jogo com as fontes corrigidas.
+- **Pendente:** texturas de UI (`Hanzō National Academy`, "Ninja Room"…), revisão da MT, rótulo "Shinobi principal" sobreposto ao nome (a conferir).
