@@ -15,3 +15,9 @@
 - **NÃO testado:** o jogo carregando um .cat remontado com texto diferente (só no G7). Equivalente JP do AdvText (`GameData/Binary/Adv/AdvText.cat`) ainda não staged.
 - **Corpus:** em `work/corpus/` (fora do git, ignorado). Cópia vai para `F:\Coisa do Claudin`.
 - **Estado:** critérios de aceite da spec atendidos, exceto a validação in-game.
+
+## 2026-12-15 — G2: idioma carregado e filename.bin (riscos 1 e 5 do G1)
+- **Idioma:** o exe lê `config.ini` em `%USERPROFILE%\AppData\Local\Senran Kagura Burst ReNewal` (chaves `language_type`, `language_param`) e conhece os nomes da Steam `english/french/tchinese/schinese/japanese/koreana`; os caminhos `Localize/{EN,FR,KO,CH,CH2}/` são montados em runtime. O dono confirmou que o jogo roda e mostra inglês. Decisão: **substituir o pacote EN** (sem patch no exe). Não lemos o `config.ini` do dono (fora das pastas conectadas); verificar no G7.
+- **filename.bin:** tabela de 16.427 caminhos (pares de 8 bytes + nomes); nenhum tamanho de .cat/.lds aparece nele nem no exe (acertos numéricos no exe são coincidências: deslocamento RIP no .text, .pdata). Logo, mudar o tamanho dos .cat não exige atualizar índice. **Isso é inferência por busca de bytes; só o teste in-game confirma.**
+- **Fonte (risco 2):** não decifrada por completo; fica para a etapa "fonte com acentos". Já sabemos: glifo = registro de 56 bytes, código = UTF-8 empacotado em u32, atlas DDS RGBA8.
+- **Corpus:** 6 arquivos .jsonl copiados para `F:\Coisa do Claudin\SKB_corpus\` (fora do git).
