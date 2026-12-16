@@ -115,3 +115,9 @@
 - **Causa:** linhas rígidas do EN eram traduzidas como frases separadas (quebrava frases no meio); MT fraco em nomes de itens/títulos.
 - **Solução:** `skb_trad.paragrafos` (unidades por parágrafo) + retradução completa em `work/trad3`; revisão manual por id (`tools/skb_rev_01.json`: menus, tutoriais, patch notes, títulos de missão, briefings, músicas 6:15–77 e 6:38–77) e por texto EN (`skb_manual_en.json`); `tools/gen_itens.py` gera `skb_manual_en_itens.json` (roupas, lingeries, cenários, coleções, histórias); regras novas em `skb_glossario.py` (interjeições, termos, ♪ final, feminino nas falas de batalha, "Combo de N acertos"); `º` removido (sem glifo).
 - **Estado:** build3 (EN/Sub/Adv) com round-trip OK; instalado em `Localize\EN` e cópia em `F:\Coisa do Claudin\v10`. NÃO testado in-game. Pendente: revisão manual das músicas 6:157+ e 6:204+ (MT apenas), documentos membro 9 restantes, Adv só por heurística; texturas restantes, .exe, "Nível" fonte pequena.
+
+## 2026-12-15 — v11: revisão manual dos documentos (membro 9) e descrições de músicas (membro 6)
+- **Sintoma:** textos de MT com sentido ruim (documentos do Boletim: "Shinobi mal", "Aviso de aviso", "você" no lugar de "yōma", nomes em inglês misturados).
+- **Causa:** MT literal sem contexto (ADR-001); regra do dono: MT vale como base, desde que revisada depois.
+- **Solução:** reescrita manual por id dos documentos EN.cat:9:1–96 e das descrições do membro 6, em `tools/skb_rev_01.json`. Docs 97+ são `【表示禁止】` (japonês oculto, mantido).
+- **Estado:** EN/Sub/AdvText.cat reconstruídos (rt OK; Sub e Adv inalterados quanto a conteúdo de hash Sub) e instalados em `Localize\EN` + cópia em `F:\Coisa do Claudin\v11`. **Não testado in-game.** Pendente: revisão de Adv (história) e Sub, texturas restantes, exe, instalador Go.
