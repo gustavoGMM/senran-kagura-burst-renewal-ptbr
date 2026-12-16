@@ -128,3 +128,10 @@
 - Solução: v11b (Orochi/brotos, `skb_rev_02.json`); `skb_rev_03.json` com reescrita por id do membro 0 inteiro (arco Hanzō, 0–1485) e membro 1 até idx ~500 (arco Hebijo); novas regras globais em `REGRAS_PTBR` (veteranas/novatas, "1o ano", Mestra Suzune, Pergaminho da Arte Ninja Ultrassecreta, "º/ª"→"o/a" por falta de glifo). 
 - Estado: AdvText sha_rt OK, linha máx 615 px. INSTALADO v12 (EN/Sub/AdvText). Revisadas à mão ≈2400/4307 falas Adv; restam membro 1 (idx 500–1857) e membros 2, 3, 4 só com MT + regras globais.
 - NÃO testado in-game. Alguns pares de substituição não casaram (MISS, ver saída); trechos afetados mantêm o MT corrigido parcialmente.
+
+## 2026-12-15 — v13: revisão manual das campanhas Adv (todas as 5)
+- **Sintoma:** usuário pediu "termina tudo e arruma as falhas": MT sem sentido nas campanhas (gênero errado, "yōma" virando "senhora/você", "Scroll", "Pergaminho Super-Secreto", etc.).
+- **Causa/descoberta:** correções por par `fx(...)` contendo `//` (quebra de parágrafo) ou atravessando tags nunca casam com o texto cru (`[▽]\n\n`), então parte das correções antigas de `skb_rev_03.json` (arco Hanzō e início do arco Hebijo) só aplicou parcialmente. Criado `fw(m, idx, novo)`: reescreve o item inteiro, preservando as tags `<v_...>` e marcadores de fim de parágrafo originais.
+- **Solução:** reescrita item a item (fw) do arco Hebijo idx 500–1859, campanha Yumi (membro 2) inteira, Miyabi/Imu (membro 3) inteira e cena final (membro 4) inteira; termos fixos: yōma, Raiz da Calamidade, safadeza pura, Quarto Ninja. º/ª → o/a (2 ids em EN.cat).
+- **Build:** rt OK nos 3 .cat; Adv ≤615 px. Instalado em `Localize\EN` (v13); cópia em `F:\Coisa do Claudin\v13`.
+- **NÃO testado in-game.** Ainda podem restar falhas: arco Hanzō (membro 0) e Hebijo idx 0–499 tiveram correções parciais (pares com `//` que não casaram) e não foram re-lidos com `fw`.
