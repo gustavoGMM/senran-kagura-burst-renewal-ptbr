@@ -262,6 +262,16 @@ REGRAS_PTBR = [(r"\b([Dd]emasiado) (\w+)", _demasiado),
                (r"big boobie bun", "pão de peitões"), (r"\bshoot\b", "droga"),
                (r"Squid Seco Ramen: Futomaki Edition Plus Sweets!", "Ramen de Lula Seca: Edição Futomaki com Doces Extras!"),
                (r"Ekshquez me, coul eu tenho anoder\.\.\.\?", "Ixcuse, pode mi dá ouuutro...?"), (r"um scr\.\.\. atch\.\.\.", "um arr... anhão..."),
+               (r"Super-Segredo Arte Pergaminho Ninja", "Pergaminho da Arte Ninja Ultrassecreta"), (r"Arte Pergaminho Ninja", "Pergaminho da Arte Ninja"),
+               (r"\bSuper-Segred[oa]\b", "Ultrassecreto"), (r"\bSra\. Haruka\b", "Senhora Haruka"), (r"\bSra\. ", "Senhora "),
+               (r"conhecê-lo\b", "te conhecer"), (r"conhecê-los\b", "conhecer vocês"), (r"\bshinobi mal\b", "shinobi do mal"), (r"\bShinobi mal\b", "Shinobi do mal"),
+               (r"\bSala Ninja\b", "Quarto Ninja"), (r"\bTee hee\b", "Hi hi"), (r"\bHi hi hee hee\b", "Hi hi hi hi"), (r"\bPant Pant Pant\b", "Ofego, ofego"),
+               (r"\bum ienes\b", "um iene"),
+               (r"Hebijo Clandestin[ao] Academia de Meninas", "Academia Clandestina Feminina de Hebijo"), (r"Academia das Meninas Clandestinas Hebijo", "Academia Clandestina Feminina de Hebijo"),
+               (r"Academia das Meninas Gessen", "Academia Feminina de Gessen"), (r"\bJugs\b", "Peitões"),
+               (r"Pelo amor de Deus, eu não vou te respeitar", "Em nome da justiça, eu não vou te perdoar"), (r"\bHi hi hee\b", "Hi hi hi"),
+               (r"mulheres (?:da |de )classe alta", "veteranas"), (r"mulheres (?:da |de )classe baixa", "novatas"), (r"\b1o ano\b", "primeiro ano"), (r"\b2o ano\b", "segundo ano"), (r"\b3o ano\b", "terceiro ano"),
+               (r"Mestre Suzune", "Mestra Suzune"), (r"(\d)º", r"\1o"), (r"(\d)ª", r"\1a"), (r"\bOh, meu Deus\b", "Nossa"),
                (r"\bSkip Story\b", "Pular história"), (r"\bDiorama Pose\b", "pose de Diorama")]
 REGRAS = REGRAS + REGRAS_PTBR
 

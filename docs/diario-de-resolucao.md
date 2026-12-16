@@ -121,3 +121,10 @@
 - **Causa:** MT literal sem contexto (ADR-001); regra do dono: MT vale como base, desde que revisada depois.
 - **Solução:** reescrita manual por id dos documentos EN.cat:9:1–96 e das descrições do membro 6, em `tools/skb_rev_01.json`. Docs 97+ são `【表示禁止】` (japonês oculto, mantido).
 - **Estado:** EN/Sub/AdvText.cat reconstruídos (rt OK; Sub e Adv inalterados quanto a conteúdo de hash Sub) e instalados em `Localize\EN` + cópia em `F:\Coisa do Claudin\v11`. **Não testado in-game.** Pendente: revisão de Adv (história) e Sub, texturas restantes, exe, instalador Go.
+
+## 2026-12-15 — v12: revisão manual das campanhas (Adv), checkpoint
+- Sintoma: dono viu erros de MT nas campanhas (Orochi "destruirOy ALL…", gênero errado das narradoras, "Dumplings", termos soltos).
+- Causa: MT en→pt erra gênero (narradoras femininas em masculino), upperclassmen/underclassmen ("mulheres de classe alta/baixa"), termos (Scroll, Sra., Sala Ninja).
+- Solução: v11b (Orochi/brotos, `skb_rev_02.json`); `skb_rev_03.json` com reescrita por id do membro 0 inteiro (arco Hanzō, 0–1485) e membro 1 até idx ~500 (arco Hebijo); novas regras globais em `REGRAS_PTBR` (veteranas/novatas, "1o ano", Mestra Suzune, Pergaminho da Arte Ninja Ultrassecreta, "º/ª"→"o/a" por falta de glifo). 
+- Estado: AdvText sha_rt OK, linha máx 615 px. INSTALADO v12 (EN/Sub/AdvText). Revisadas à mão ≈2400/4307 falas Adv; restam membro 1 (idx 500–1857) e membros 2, 3, 4 só com MT + regras globais.
+- NÃO testado in-game. Alguns pares de substituição não casaram (MISS, ver saída); trechos afetados mantêm o MT corrigido parcialmente.
