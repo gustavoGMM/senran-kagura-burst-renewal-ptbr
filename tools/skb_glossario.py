@@ -247,6 +247,21 @@ REGRAS_PTBR = [(r"\b([Dd]emasiado) (\w+)", _demasiado),
                (r"\bMiúda\b", "Garota"), (r"\bmiúda\b", "garota"), (r"\bMiúdas\b", "Garotas"), (r"\bmiúdas\b", "garotas"),
                (r"\btua\b", "sua"), (r"\bteu\b", "seu"), (r"\btuas\b", "suas"), (r"\bteus\b", "seus"),
                (r"\b(continua|continuam|continuar|continuou)( )a (\w+(?:ar|er|ir|or))\b", _gerundio),
+               (r"\bMGM\b", "BGM"), (r"\bSuper-Arte Ninja Secreta Scroll\b", "Pergaminho da Arte Ninja Ultrassecreta"),
+               (r"\bSuper-Secret Ninja Scroll\b", "Pergaminho Ninja Ultrassecreto"), (r"\bYin Scroll\b", "Pergaminho Yin"), (r"\bYang Scroll\b", "Pergaminho Yang"),
+               (r"\bSuper-Secret\b", "Ultrassecreto"), (r"\bNinja Scroll\b", "Pergaminho Ninja"), (r"\bshinobi grunts\b", "capangas shinobi"),
+               (r"\bAcolyte Shinobi\b", "Shinobi Acólito"), (r"\bNinja Room\b", "Quarto Ninja"), (r"\bsettlement\b", "povoado"),
+               (r"\bsó tenho que ter\b", "preciso ter"),
+               (r"Combo de ([\d.]+) (pontos|ponto)", r"Combo de \1 acertos"), (r"\bHee hee\b", "Hi hi"), (r"\bHee\b", "Hi"),
+               (r"\bHooray\b", "Viva"), (r"\bWhoa\b", "Uau"), (r"\bEek\b", "Ai"), (r"\bAck\b", "Argh"), (r"\bPhew\b", "Ufa"),
+               (r"\bOh, shoot\b", "Ah, droga"), (r"\bPardon me\b", "Com licença"), (r"\bgulps\b", "engole em seco"), (r"\blech\b", "tarado"),
+               (r"\bjugs\b", "peitões"), (r"\bduh\b", "ué"), (r"<s_adv_drop_rain>Drip\.", "<s_adv_drop_rain>Pingo."), (r"\bAWOL\b", "ausentes sem licença"),
+               (r"\bboobslap\b", "tapa nos peitos"), (r"one-on-mob", "um contra todos"), (r"\"perks\"", "\"vantagens\""), (r"\bSheesh\b", "Nossa"),
+               (r"North Gate Square", "Praça do Portão Norte"), (r"\"maliceweed\"", "\"erva-malícia\""), (r"\bnormies\b", "gente normal"), (r"\btagalong\b", "agregado"),
+               (r"\* Huff \* Puff \* Pant \*", "* Ufa * Ufa * Ofego *"), (r"Grunt Mountain", "Montanha Grunt"), (r"Mis\.\.\.Tress\.\.\.Ha", "Se...nho...ra...Ha"),
+               (r"big boobie bun", "pão de peitões"), (r"\bshoot\b", "droga"),
+               (r"Squid Seco Ramen: Futomaki Edition Plus Sweets!", "Ramen de Lula Seca: Edição Futomaki com Doces Extras!"),
+               (r"Ekshquez me, coul eu tenho anoder\.\.\.\?", "Ixcuse, pode mi dá ouuutro...?"), (r"um scr\.\.\. atch\.\.\.", "um arr... anhão..."),
                (r"\bSkip Story\b", "Pular história"), (r"\bDiorama Pose\b", "pose de Diorama")]
 REGRAS = REGRAS + REGRAS_PTBR
 
@@ -271,7 +286,7 @@ def sem_pontuacao_espuria(en, pt):
 
 SIMBOLOS = re.compile(r"[♪♥♡☆★※♫♬→←↑↓■□●○△▲▽◇ﾆ]")
 # ﾆ ﾄ (U+FF61-FF9F, meia-largura) são códigos de ícone da fonte, não japonês: ficam fora do CJK
-CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uff60\uffa0-\uffef]")
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff]")   # só kana/kanji; ＝ ！ (largura total) e ﾆ não contam
 
 
 def restaura_simbolos(en, pt):
@@ -303,3 +318,31 @@ MINUSC_APOS_ICONE = re.compile(r"(?<=[a-zà-ú]) ([①-⑳]) ([A-ZÁÉÍÓÚ])(?
 def minusc_apos_icone(pt):
     """"Pressione ⑩ Para trancar" -> "Pressione ⑩ para trancar" (o MT capitaliza depois do ícone)."""
     return MINUSC_APOS_ICONE.sub(lambda m: " %s %s" % (m.group(1), m.group(2).lower()), pt)
+
+
+def nota_final(en, pt):
+    """Mantém o ♪ (ou ♥) que o MT descarta no fim da fala."""
+    for sy in ("♪", "♥", "♡"):
+        if en.rstrip().endswith(sy) and not pt.rstrip().endswith(sy):
+            pt = pt.rstrip() + " " + sy
+    return pt
+
+
+_ADJ = "bom|bravo|molhado|tonto|animado|exausto|encharcado|contaminado|ocupado|surpreso|cansado|sozinho|pronto|apaixonado|assustado|preocupado|envergonhado|calmo|feliz|nervoso|tranquilo|satisfeito|impressionado|obrigado|confuso|machucado|ferido|enjoado|fraco|forte|esperto|inteiro|louco|sério|curioso|sensível|vazio|derrotado|impotente|ótimo|sortudo|irritado|furioso|bobo|travesso|ansioso"
+_FEM = {"bom": "boa", "bravo": "brava", "molhado": "molhada", "tonto": "tonta", "animado": "animada", "exausto": "exausta", "encharcado": "encharcada",
+        "contaminado": "contaminada", "ocupado": "ocupada", "surpreso": "surpresa", "cansado": "cansada", "sozinho": "sozinha", "pronto": "pronta",
+        "apaixonado": "apaixonada", "assustado": "assustada", "preocupado": "preocupada", "envergonhado": "envergonhada", "calmo": "calma", "nervoso": "nervosa",
+        "tranquilo": "tranquila", "satisfeito": "satisfeita", "impressionado": "impressionada", "obrigado": "obrigada", "confuso": "confusa", "machucado": "machucada",
+        "ferido": "ferida", "enjoado": "enjoada", "fraco": "fraca", "forte": "forte", "esperto": "esperta", "inteiro": "inteira", "louco": "louca", "sério": "séria",
+        "curioso": "curiosa", "sensível": "sensível", "vazio": "vazia", "derrotado": "derrotada", "impotente": "impotente", "ótimo": "ótima", "sortudo": "sortuda",
+        "irritado": "irritada", "furioso": "furiosa", "bobo": "boba", "travesso": "travessa", "ansioso": "ansiosa", "feliz": "feliz"}
+
+
+def feminino(pt):
+    """Falas de batalha (Sub): todas as personagens são mulheres; o MT usa o masculino por padrão."""
+    pt = re.sub(r"\b(sou|estou|fiquei|fico|ficar|ficarei|me sinto|serei|fui|estava|era|estarei)((?: tão| muito| super| bem| realmente| totalmente| meio| quase| até| ainda| só)*) (%s)\b" % _ADJ,
+                lambda m: "%s%s %s" % (m.group(1), m.group(2), _FEM[m.group(3)]), pt)
+    pt = re.sub(r"\bsou o melhor\b", "sou a melhor", pt)
+    pt = re.sub(r"\bse eu mesmo\b", "se eu mesma", pt)
+    pt = re.sub(r"\bsou o\b(?= (?:mais|maior|menor|melhor))", "sou a", pt)
+    return pt

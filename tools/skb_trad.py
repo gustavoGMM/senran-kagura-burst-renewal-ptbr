@@ -50,12 +50,35 @@ def nucleo(s):
     return m.group(1), m.group(2), m.group(3)
 
 
-def linhas_viram_unidades(core):
-    """Se alguma linha não final termina frase, cada linha é uma unidade (mantém \n)."""
-    ls = core.split("\n")
-    if len(ls) > 1 and any(re.search(r"[.!?…:]$", l.strip()) for l in ls[:-1]):
-        return ls, "\n"
-    return [" ".join(l.strip() for l in ls if l.strip())], " "
+FIM_FRASE = re.compile(r"[.!?…:][\"”')」*]*$|[」」)]$")
+SEPARADOR = re.compile(r"^[\s\-=＝_*~#]{4,}$")
+ITEM = re.compile(r"^(?:[-•・*]|[A-ZÀ-Ú]{1,2}:|\d+[.)])\s")
+
+
+def paragrafos(core):
+    """Quebras duras do original (texto quebrado à mão em ~75 colunas) não são fim de frase.
+    -> lista de ("u", texto a traduzir) e ("s", literal: separadores/quebras). Duas linhas seguidas
+    (sem linha em branco) se unem se a anterior não fecha frase ou a próxima começa em minúscula;
+    itens de lista (-, Q:, A:, 1.), separadores (-----, ＝＝＝) e linhas em branco quebram."""
+    out, brancas = [], 0
+    for l in core.split("\n"):
+        t = l.strip()
+        if not t:
+            brancas += 1
+            continue
+        if not out:
+            out.append(("s" if SEPARADOR.match(t) else "u", t)); brancas = 0
+            continue
+        ultimo = out[-1]
+        if (ultimo[0] == "u" and brancas == 0 and not SEPARADOR.match(t) and not ITEM.match(t)
+                and (not FIM_FRASE.search(ultimo[1]) or t[0].islower())):
+            ult = ultimo[1]
+            out[-1] = ("u", ult + t if re.search(r"[A-Za-z]-$", ult) else ult + " " + t)   # "state-" + "sanctioned"
+        else:
+            out.append(("s", "\n" * (brancas + 1)))
+            out.append(("s" if SEPARADOR.match(t) else "u", t))
+        brancas = 0
+    return out
 
 
 def borda(en, pt):
@@ -84,14 +107,17 @@ def preparar(text):
         if k == "tag" or not LATIN.search(s):
             ps.append((k, s, None)); continue
         pre, core, suf = nucleo(s)
-        us, sep = linhas_viram_unidades(core)
         idx = []
-        for u in us:
-            if LATIN.search(u):
-                idx.append(len(unidades)); unidades.append(u)
+        for kk, u in paragrafos(core):
+            if kk == "u" and LATIN.search(u):
+                m = re.match(r"^([QA]): (.*)$", u, re.S)
+                if m:
+                    idx.append(("P: " if m.group(1) == "Q" else "R: ", len(unidades))); unidades.append(m.group(2))
+                else:
+                    idx.append(len(unidades)); unidades.append(u)
             else:
                 idx.append(u)
-        ps.append((k, s, (pre, idx, sep, suf)))
+        ps.append((k, s, (pre, idx, "", suf)))
     return ps, unidades
 
 
@@ -101,7 +127,7 @@ def montar(ps, trad):
         if info is None:
             out.append(s); continue
         pre, idx, sep, suf = info
-        out.append(pre + sep.join(trad[i] if isinstance(i, int) else i for i in idx) + suf)
+        out.append(pre + sep.join((i[0] + trad[i[1]]) if isinstance(i, tuple) else (trad[i] if isinstance(i, int) else i) for i in idx) + suf)
     return "".join(out)
 
 

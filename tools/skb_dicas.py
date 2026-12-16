@@ -4,6 +4,14 @@ em vez da MT, que quebrava as linhas e misturava maiúsculas. Devolve None se so
 import re
 
 FRASES = [
+    ("Select Background", "Escolher fundo"), ("Select Expression", "Escolher expressão"), ("Select Model", "Escolher modelo"),
+    ("Select Illustration", "Escolher ilustração"), ("Change Display Situation", "Mudar situação"),
+    ("Change Standing Position", "Mudar posição"), ("Change Part of Equipment", "Trocar peça"),
+    ("Toggle Transformation", "Alternar transformação"), ("Viewer Mode", "Modo visualizador"),
+    ("Adjust Accessories", "Ajustar acessórios"), ("Adjust Values", "Ajustar valores"), ("Change Digits", "Mudar dígitos"),
+    ("Start Mission", "Iniciar missão"), ("Frantic", "Frenético"), ("Rotate 90 Degrees", "Girar 90°"),
+    ("Camera Controls", "Controles da câmera"), ("Camera Depth Control", "Profundidade"), ("Camera Rotation", "Girar câmera"),
+    ("Horizontal Camera Control", "Câmera horizontal"), ("Reset Camera", "Resetar câmera"),
     ("Put On/Remove Mask", "Pôr/tirar máscara"), ("Wear/Take Off Hat", "Pôr/tirar chapéu"), ("Wear/Remove Glasses", "Pôr/tirar óculos"),
     ("Put On/Remove Halo", "Pôr/tirar auréola"), ("Put On Mask", "Pôr máscara"), ("Wear Glasses", "Pôr óculos"), ("Put On Halo", "Pôr auréola"),
     ("Put On", "Pôr"), ("Switch Illustrations", "Trocar ilustrações"), ("Zoom In/Out", "Aproximar/Afastar"), ("Confirm Skills", "Ver habilidades"),
@@ -40,7 +48,7 @@ ICONES = re.compile(r"[①-⑳ﾆ]")
 
 def traduz_dica(en):
     """Só para textos que são dicas de botão (começam com ícone e têm ≥1 ícone)."""
-    if "\n" in en or not ICONES.search(en) or len(en) > 260:
+    if not ICONES.search(en) or len(en) > 300:
         return None
     marcas = []
 
