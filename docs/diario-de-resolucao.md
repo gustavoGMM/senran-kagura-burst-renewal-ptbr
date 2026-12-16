@@ -135,3 +135,10 @@
 - **Solução:** reescrita item a item (fw) do arco Hebijo idx 500–1859, campanha Yumi (membro 2) inteira, Miyabi/Imu (membro 3) inteira e cena final (membro 4) inteira; termos fixos: yōma, Raiz da Calamidade, safadeza pura, Quarto Ninja. º/ª → o/a (2 ids em EN.cat).
 - **Build:** rt OK nos 3 .cat; Adv ≤615 px. Instalado em `Localize\EN` (v13); cópia em `F:\Coisa do Claudin\v13`.
 - **NÃO testado in-game.** Ainda podem restar falhas: arco Hanzō (membro 0) e Hebijo idx 0–499 tiveram correções parciais (pares com `//` que não casaram) e não foram re-lidos com `fw`.
+
+## 2026-12-15 — v14: revisão manual completa das campanhas Adv (arco Hanzō 0–1485, Hebijo, Yumi, Miyabi, final)
+- Sintoma: MT com gênero errado, yōma→"senhora", frases sem sentido; fixes antigos por pares nunca casavam em trechos com `//`/tags.
+- Solução: `fw()` reescreve itens inteiros (`tools/skb_rev_03.json`); todo o arco Hanzō relido e reescrito.
+- Bug achado: `fw` descartava tags `<s_adv_*>` iniciais e podia deixar `[◇]` no meio do item. Corrigido por pós-processo: prefixo de tags copiado do EN; `[◇]` só no último marcador (78 itens). Tags SFX no meio de parágrafo ainda podem faltar em alguns itens (só som).
+- Verificação: `skb_cat.py rt` OK nos 3 cats; Adv ≤615; sem º/ª. EN.cat/Sub.cat idênticos à v13; só AdvText.cat instalado (cópias em `F:\Coisa do Claudin\v14`).
+- NÃO testado in-game.
