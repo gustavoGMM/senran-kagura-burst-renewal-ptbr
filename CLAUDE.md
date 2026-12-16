@@ -24,6 +24,7 @@ Ferramentas e processo para traduzir **SENRAN KAGURA Burst Re:Newal** (Steam App
 - G0/G1 concluídos (2026-12-15), ver `games/skb/profile.md`. Jogo elegível, sem DRM.
 - G2: leitor/empacotador `tools/skb_cat.py` pronto e testado (ida e volta byte-idêntica nos 7 .cat de texto). Idioma (config.ini, pacote EN) e `filename.bin` (sem tamanhos) resolvidos; falta decifrar a tabela de glifos (etapa da fonte). Spec `.claude/specs/cat-container-skb.md`.
 - Fonte: `tools/skb_font.py` pronto; gera as 4 fontes EN com 23 acentos (página nova). Testado só em arquivos; falta teste in-game.
+- INSTALADO (2026-12-15, v9: dicas de botão traduzidas (bug do ícone ﾆ), pt-PT→pt-BR, legendas Adv ≤615; não testado in-game)
 - INSTALADO (2026-12-15, v8: í sem ponto, nomes colados (Hanzō), Lock-On, barra Pesado/Leve; não testado in-game)
 - INSTALADO (2026-12-15, v7: legendas das escolas sobre kanji, 'Nív.', 'Reserva', 'Remédio'; não testado in-game)
 - INSTALADO (2026-12-15, v6: selos das escolas em pt-BR — kbr_shool_seal_tex + kbr_top_menu_ui; não testado in-game)

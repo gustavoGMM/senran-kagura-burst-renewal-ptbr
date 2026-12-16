@@ -4,6 +4,7 @@
 import collections, json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 import skb_glossario as G
+import skb_dicas as D
 
 W = "work/"
 manual = json.load(open("tools/skb_manual_pt.json", encoding="utf-8"))
@@ -27,6 +28,7 @@ for f, (en, ts) in dados.items():
             t = G.termos(t)
             t = G.minusc_apos_icone(t)
             t = G.sem_pontuacao_espuria(en[d["id"]], t)
+            t = D.traduz_dica(en[d["id"]]) or t        # dicas de botão: dicionário
             t = man_en.get(en[d["id"]].strip(), t) if "\n" not in en[d["id"]] else t
             t = manual.get(d["id"], t)
             fo.write(json.dumps({"id": d["id"], "text": t}, ensure_ascii=False) + "\n")

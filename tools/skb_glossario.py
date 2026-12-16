@@ -230,6 +230,27 @@ REGRAS = [(r"\b(\d)o (Nível|andar|Andar)", r"\1° \2"), (r"\bCut-In Collection\
           (r"\bem Stock\b", "em estoque"), (r"\bMedicina (do|de) Crescimento", r"Remédio \1 Crescimento"), (r"\bmedicina (do|de) crescimento", r"remédio \1 crescimento")]
 
 
+# --- português europeu -> pt-BR (a MT às vezes escapa) ---
+def _demasiado(m):
+    novo = m.group(2) + " demais"
+    return novo[0].upper() + novo[1:] if m.group(1)[0].isupper() else novo
+
+
+def _gerundio(m):
+    v = m.group(3)
+    g = {"ar": "ando", "er": "endo", "ir": "indo", "or": "ondo"}[v[-2:]]
+    return {"continua": "continua", "continuam": "continuam", "continuar": "continuar",
+            "continuou": "continuou"}[m.group(1)] + " " + v[:-2] + g
+
+
+REGRAS_PTBR = [(r"\b([Dd]emasiado) (\w+)", _demasiado),
+               (r"\bMiúda\b", "Garota"), (r"\bmiúda\b", "garota"), (r"\bMiúdas\b", "Garotas"), (r"\bmiúdas\b", "garotas"),
+               (r"\btua\b", "sua"), (r"\bteu\b", "seu"), (r"\btuas\b", "suas"), (r"\bteus\b", "seus"),
+               (r"\b(continua|continuam|continuar|continuou)( )a (\w+(?:ar|er|ir|or))\b", _gerundio),
+               (r"\bSkip Story\b", "Pular história"), (r"\bDiorama Pose\b", "pose de Diorama")]
+REGRAS = REGRAS + REGRAS_PTBR
+
+
 def termos(pt):
     for a, b in TERMOS:
         pt = pt.replace(a, b)
@@ -248,15 +269,19 @@ def sem_pontuacao_espuria(en, pt):
     return pt
 
 
-SIMBOLOS = re.compile(r"[♪♥♡☆★※♫♬→←↑↓■□●○△▲▽◇]")
-CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]")
+SIMBOLOS = re.compile(r"[♪♥♡☆★※♫♬→←↑↓■□●○△▲▽◇ﾆ]")
+# ﾆ ﾄ (U+FF61-FF9F, meia-largura) são códigos de ícone da fonte, não japonês: ficam fora do CJK
+CJK = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uff00-\uff60\uffa0-\uffef]")
 
 
 def restaura_simbolos(en, pt):
     """Cada ¤ solto volta a ser o símbolo correspondente do original (na ordem); sem par, some."""
     simb = SIMBOLOS.findall(re.sub(r"<[^>]*>|\[[▽◇]\]", "", en))
+    for _ in range(pt.count("ﾆ")):                 # ﾆ que a MT já manteve não conta de novo
+        if "ﾆ" in simb: simb.remove("ﾆ")
     it = iter(simb)
-    return re.sub(r"\s?¤", lambda m: (" " if m.group(0).startswith(" ") else "") + next(it, ""), pt)
+    out = re.sub(r"\s?¤", lambda m: (" " if m.group(0).startswith(" ") else "") + next(it, ""), pt)
+    return re.sub(r"(ﾆ)(?=[^\s①-⑳])", r"\1 ", out)      # ícone da fonte seguido de espaço
 
 
 NOMES_COLADOS = (("Hanz", "ō"), ("Yagy", "ū"), ("Kotar", "ō"), ("Kager", "ō"), ("Daigor", "ō"), ("Saburou", "ō"))

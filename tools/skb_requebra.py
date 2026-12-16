@@ -5,6 +5,7 @@ textos com 2+ linhas), medidas com a mesma função: erros de métrica se cancel
 import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import skb_font as F
+import skb_dicas as D
 
 TAG = re.compile(r"(<[^>]*>|\[[▽◇]\]|[①-⑳]|ﾄ)")
 ICON = re.compile(r"[①-⑳]|ﾄ")
@@ -61,6 +62,8 @@ def quebra_linha(med, linha, lim):
 
 
 def requebra(med, en, pt, lim):
+    if D.traduz_dica(en) is not None:      # dicas de botão: uma linha, como no original (o jogo ajusta)
+        return pt
     ls = pt.split("\n")
     multi_en = "\n" in en.strip("\n")
     res = []
@@ -78,7 +81,7 @@ def main(a):
     f = F.Font(open(os.path.join(fd, "binary_win_00.bin"), "rb").read(), open(os.path.join(fd, "fontImage_win_00.lds"), "rb").read())
     med = Medidor(f)
     en = {json.loads(l)["id"]: json.loads(l)["text"] for l in open(cen, encoding="utf-8")}
-    lim = limite(med, en.values())
+    lim = min(limite(med, en.values()), int(os.environ.get("SKB_LIM_MAX", 99999)))   # teto: caixa das cenas (Adv) = 615
     n = tot = mx = 0
     with open(pout, "w", encoding="utf-8") as fo:
         for l in open(pin, encoding="utf-8"):
